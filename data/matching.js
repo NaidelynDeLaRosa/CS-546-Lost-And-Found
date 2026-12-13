@@ -82,9 +82,6 @@ export function calculateMatchScore(lost, found) {
         Math.floor(foundDate.getTime() / 86400000) -
         Math.floor(lostDate.getTime() / 86400000);
 
-    if (!Number.isFinite(days) || days < 0) {
-        return null;
-    }
 
     if (days>= 0 && days <= 7) {
         score += 2;
