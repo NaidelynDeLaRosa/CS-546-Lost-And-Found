@@ -1,0 +1,21 @@
+<h1>Log In</h1>
+
+<ul id="error-list" class="errors" {{#unless errors}}hidden{{/unless}}>
+  {{#each errors}}
+    <li>{{this}}</li>
+  {{/each}}
+</ul>
+
+<form id="login-form" action="/login" method="POST" class="form" novalidate>
+  <label for="identifier">Username or email</label>
+  <input type="text" id="identifier" name="identifier" value="{{identifier}}" required>
+
+  <label for="password">Password</label>
+  <input type="password" id="password" name="password" required>
+
+  <button type="submit">Log In</button>
+</form>
+
+<p>No account yet? <a href="/register">Register</a></p>
+
+<script src="/public/js/auth_form.js"></script>
