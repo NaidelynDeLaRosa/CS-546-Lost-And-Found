@@ -1,0 +1,33 @@
+<h1>Create an Account</h1>
+
+<ul id="error-list" class="errors" {{#unless errors}}hidden{{/unless}}>
+  {{#each errors}}
+    <li>{{this}}</li>
+  {{/each}}
+</ul>
+
+<form id="register-form" action="/register" method="POST" class="form" novalidate>
+  <label for="firstName">First name</label>
+  <input type="text" id="firstName" name="firstName" value="{{firstName}}" maxlength="20" required>
+
+  <label for="lastName">Last name</label>
+  <input type="text" id="lastName" name="lastName" value="{{lastName}}" maxlength="20" required>
+
+  <label for="username">Username (5-15 letters or numbers)</label>
+  <input type="text" id="username" name="username" value="{{username}}" minlength="5" maxlength="15" required>
+
+  <label for="email">Email</label>
+  <input type="email" id="email" name="email" value="{{email}}" required>
+
+  <label for="password">Password</label>
+  <input type="password" id="password" name="password" minlength="8" required>
+
+  <label for="confirmPassword">Confirm password</label>
+  <input type="password" id="confirmPassword" name="confirmPassword" minlength="8" required>
+
+  <button type="submit">Register</button>
+</form>
+
+<p>Already have an account? <a href="/login">Log in</a></p>
+
+<script src="/public/js/auth_form.js"></script>
