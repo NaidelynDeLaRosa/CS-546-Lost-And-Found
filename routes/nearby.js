@@ -40,7 +40,7 @@ router.get('/', async (req, res) => {
         const itemCollection = await items();
 
         const allItems = await itemCollection.find(
-            {},
+            { status: { $ne: 'returned' } },
             { projection: { claims: 0, comments: 0 } }
         ).toArray();
 
