@@ -7,17 +7,23 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  {{#if usesMap}}
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  {{/if}}
   <link rel="stylesheet" href="/public/css/styles.css">
 </head>
 <body>
   <header class="site-header">
     <a href="/" class="logo">Lost &amp; Found</a>
-    <nav>
+        <nav>
       {{#if currentUser}}
-        <span>Hi, {{currentUser.firstName}}</span>
+        <span class="greeting">Hi, {{currentUser.firstName}}</span>
+        <a href="/items/new">Post an Item</a>
+        <a href="/items">Browse</a>
         <a href="/profile">My Profile</a>
         <a href="/logout">Log Out</a>
       {{else}}
+        <a href="/items">Browse</a>
         <a href="/login">Log In</a>
         <a href="/register">Register</a>
       {{/if}}

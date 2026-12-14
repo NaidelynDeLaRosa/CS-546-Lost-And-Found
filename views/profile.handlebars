@@ -9,4 +9,30 @@
   <dd>{{user.email}}</dd>
 </dl>
 
+<div class="page-head">
+  <h2>My Posts</h2>
+  <a class="button" href="/items/new">+ Post an Item</a>
+</div>
+
+{{#if myItems.length}}
+  <div class="card-grid">
+    {{#each myItems}}
+      <a class="item-card" href="/items/{{_id}}">
+        {{#if coverPhoto}}
+          <img src="{{coverPhoto}}" alt="Photo of {{title}}">
+        {{else}}
+          <div class="no-photo">No photo</div>
+        {{/if}}
+        <div class="item-card-body">
+          <span class="badge {{#if isFound}}badge-found{{else}}badge-lost{{/if}}">{{typeLabel}}</span>
+          <h3>{{title}}</h3>
+          <p class="hint">Status: {{statusLabel}}</p>
+        </div>
+      </a>
+    {{/each}}
+  </div>
+{{else}}
+  <p class="empty">You have not posted anything yet.</p>
+{{/if}}
+
 <p><a class="button secondary" href="/logout">Log Out</a></p>

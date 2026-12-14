@@ -1,5 +1,8 @@
 import { Router } from 'express';
 import validation from '../validation.js';
+import { ObjectId } from 'mongodb';
+import { items } from '../config/mongoCollections.js';
+import { statusText } from './items.js';
 import {
   createUser,
   authenticateUsername,
@@ -81,8 +84,26 @@ router
     }
   });
 
-router.get('/profile', (req, res) => {
-  res.render('profile', { title: 'My Profile', user: req.session.user });
+router.get('/profile', async (req, res) => {
+  const user = req.session.user;
+  const itemCollection = await items();
+  const myItems = await itemCollection
+    .find({ userId: new ObjectId(user._id) }, { projection: { claims: 0, comments: 0 } })
+    .sort({ _id: -1 })
+    .toArray();
+
+  res.render('profile', {
+    title: 'My Profile',
+    user,
+    myItems: myItems.map((item) => ({
+      _id: item._id.toString(),
+      title: item.title,
+      typeLabel: item.type === 'found' ? 'Found' : 'Lost',
+      isFound: item.type === 'found',
+      statusLabel: statusText(item.status),
+      coverPhoto: (item.photos || [])[0]
+    }))
+  });
 });
 
 router.get('/logout', (req, res) => {
