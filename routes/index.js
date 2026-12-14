@@ -1,5 +1,6 @@
 import userRoutes from './users.js';
 import nearbyRoutes from './nearby.js';
+import itemRoutes from './items.js';
 
 const constructorMethod = (app) => {
   app.get('/', (req, res) => {
@@ -8,6 +9,7 @@ const constructorMethod = (app) => {
 
   app.use('/', userRoutes);
   app.use('/nearby', nearbyRoutes);
+  app.use('/items', itemRoutes);
 
   app.use((req, res) => {
     res.status(404).render('error', {

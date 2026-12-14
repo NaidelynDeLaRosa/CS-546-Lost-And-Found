@@ -1,0 +1,28 @@
+<div class="page-head">
+  <h1>All Posts</h1>
+  {{#if currentUser}}
+    <a class="button" href="/items/new">+ Post an Item</a>
+  {{/if}}
+</div>
+
+{{#if items.length}}
+  <div class="card-grid">
+    {{#each items}}
+      <a class="item-card" href="/items/{{_id}}">
+        {{#if coverPhoto}}
+          <img src="{{coverPhoto}}" alt="Photo of {{title}}">
+        {{else}}
+          <div class="no-photo">No photo</div>
+        {{/if}}
+        <div class="item-card-body">
+          <span class="badge {{#if isFound}}badge-found{{else}}badge-lost{{/if}}">{{typeLabel}}</span>
+          <h2>{{title}}</h2>
+          <p>{{category}} &middot; {{location.zoneTag}}</p>
+          <p class="hint">{{dateText}}</p>
+        </div>
+      </a>
+    {{/each}}
+  </div>
+{{else}}
+  <p class="empty">No posts yet.</p>
+{{/if}}
