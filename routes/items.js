@@ -132,7 +132,10 @@ const findItem = async (id) => {
 router.get('/', async (req, res) => {
   const itemCollection = await items();
   const all = await itemCollection
-    .find({}, { projection: { claims: 0, comments: 0 } })
+    .find(
+    { status: { $ne: 'returned' } },
+    { projection: { claims: 0, comments: 0 } }
+    )
     .sort({ _id: -1 })
     .toArray();
   res.render('items/list', { title: 'All Posts', items: all.map(toView), usesMap: true,

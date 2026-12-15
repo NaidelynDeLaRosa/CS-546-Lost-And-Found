@@ -124,6 +124,14 @@ function displayResults(items) {
             card.querySelector('.item-card-body').appendChild(score);
         }
 
+        if (Number.isFinite(item.distanceMiles)) {
+            const distance = document.createElement('p');
+            distance.className = 'hint';
+            distance.textContent =
+            item.distanceMiles.toFixed(2) + ' miles away';
+
+        card.querySelector('.item-card-body').appendChild(distance);
+    }
         results.appendChild(card);
     }
 
@@ -173,16 +181,22 @@ form.addEventListener('submit', async event => {
                 }
             }
 
+            const sortBy = form.elements.sortBy.value;
             const radius = form.elements.radiusMiles.value;
 
-            if (radius) {
+            params.set('sortBy', sortBy);
+
+            if (radius || sortBy === 'nearby') {
                 if (!latitude || !longitude) {
-                    throw new Error('Please select a location on the map.');
+                throw new Error('Please select a location on the map.');
                 }
 
                 params.set('latitude', latitude);
                 params.set('longitude', longitude);
-                params.set('radiusMiles', radius);
+
+                if (radius) {
+                    params.set('radiusMiles', radius);
+                }
             }
 
             response = await fetch('/search?' + params.toString());
