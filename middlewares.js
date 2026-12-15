@@ -13,3 +13,10 @@ export const requireLogin = (req, res, next) => {
   if (!req.session.user) return res.redirect('/login');
   next();
 };
+
+export const requireLoginJson = (req, res, next) => {
+  if (!req.session.user) {
+    return res.status(401).json({ errors: ['Please log in first.'] });
+  }
+  next();
+};

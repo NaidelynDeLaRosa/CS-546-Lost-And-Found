@@ -1,0 +1,76 @@
+<h1>{{heading}}</h1>
+
+<ul id="error-list" class="errors" hidden></ul>
+
+<form id="item-form" class="form form-wide" data-action="{{action}}" data-method="{{method}}" enctype="multipart/form-data" novalidate>
+  <fieldset class="type-choice">
+    <legend>What happened?</legend>
+    {{#each typeOptions}}
+      <label class="radio-pill">
+        <input type="radio" name="type" value="{{value}}" {{#if selected}}checked{{/if}}>
+        <span>{{label}}</span>
+      </label>
+    {{/each}}
+  </fieldset>
+
+  <label for="title">Title</label>
+  <input type="text" id="title" name="title" maxlength="80" value="{{item.title}}" placeholder="e.g. Black iPhone 14 with blue case">
+
+  <label for="category">Category</label>
+  <select id="category" name="category">
+    <option value="">-- Choose a category --</option>
+    {{#each categoryOptions}}
+      <option value="{{value}}" {{#if selected}}selected{{/if}}>{{value}}</option>
+    {{/each}}
+  </select>
+
+  <label for="description">Description</label>
+  <textarea id="description" name="description" rows="5" maxlength="500" placeholder="Color, brand, size, any marks... (do not include secret details only the owner would know)">{{item.description}}</textarea>
+  <p class="hint"><span id="description-count">0</span>/500</p>
+
+  <label for="tags">Tags (separate with commas, up to 10)</label>
+  <input type="text" id="tags" name="tags" value="{{item.tagsText}}" placeholder="e.g. black, apple, phone">
+
+  <label for="locationName">Location name</label>
+  <input type="text" id="locationName" name="locationName" maxlength="50" value="{{item.location.locationName}}" placeholder="e.g. Library 2nd floor">
+
+  <label for="zoneTag">Area</label>
+  <select id="zoneTag" name="zoneTag">
+    <option value="">-- Choose an area --</option>
+    {{#each zoneOptions}}
+      <option value="{{value}}" {{#if selected}}selected{{/if}}>{{value}}</option>
+    {{/each}}
+  </select>
+
+  <p class="label-text">Pin the spot on the map</p>
+  <div id="map" class="map" data-lat="{{item.location.latitude}}" data-lng="{{item.location.longitude}}"></div>
+  <div class="map-actions">
+    <button type="button" id="use-my-location" class="button secondary small">Use my current location</button>
+    <span id="pin-status" class="hint">No pin yet. Click on the map.</span>
+  </div>
+  <input type="hidden" id="latitude" name="latitude" value="{{item.location.latitude}}">
+  <input type="hidden" id="longitude" name="longitude" value="{{item.location.longitude}}">
+
+  {{#if isEdit}}
+    {{#if item.photos.length}}
+      <p class="label-text">Current photos (uncheck to remove)</p>
+      <div class="photo-grid">
+        {{#each item.photos}}
+          <label class="photo-keep">
+            <img src="{{this}}" alt="Current photo of the item">
+            <span><input type="checkbox" name="keepPhotos[]" value="{{this}}" checked> Keep</span>
+          </label>
+        {{/each}}
+      </div>
+    {{/if}}
+  {{/if}}
+
+  <label for="photos">{{#if isEdit}}Add photos{{else}}Photos{{/if}} (up to 5, JPG / PNG / GIF / WEBP, max 5 MB each)</label>
+  <input type="file" id="photos" name="photos" accept="image/jpeg,image/png,image/gif,image/webp" multiple>
+  <div id="photo-preview" class="photo-grid"></div>
+
+  <button type="submit" id="submit-button">{{submitText}}</button>
+</form>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/public/js/item_form.js"></script>

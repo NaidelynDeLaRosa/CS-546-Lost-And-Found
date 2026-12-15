@@ -1,5 +1,5 @@
 // Import ObjectId
-import ObjectId from 'mongodb';
+import {ObjectId} from 'mongodb';
 
 // Export validation methods 
 const exportedMethods = {
