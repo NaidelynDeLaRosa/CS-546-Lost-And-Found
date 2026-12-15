@@ -5,8 +5,96 @@
   {{/if}}
 </div>
 
-{{#if items.length}}
-  <div class="card-grid">
+<form id="browse-form" class="form form-wide">
+
+  <input type="hidden" id="mode" value="search">
+
+<button type="button" id="toggle-match-mode" class="button secondary">
+  Find Matches
+</button>
+
+  <label for="type">Item Type</label>
+  <select id="type" name="type">
+    <option value="">All Items</option>
+    <option value="lost">Lost Items</option>
+    <option value="found">Found Items</option>
+  </select>
+
+  <label for="category">Category</label>
+  <select id="category" name="category">
+    <option value="">All Categories</option>
+    {{#each categoryOptions}}
+      <option value="{{value}}">{{value}}</option>
+    {{/each}}
+  </select>
+
+  <label for="keyword" data-mode="search">Keyword</label>
+  <input id="keyword" name="keyword" data-mode="search">
+
+  <label for="tag" data-mode="search">Tag</label>
+  <input id="tag" name="tag" data-mode="search">
+
+  <label for="startDate" data-mode="search">Start Date</label>
+  <input type="date" id="startDate" name="startDate" data-mode="search">
+
+  <label for="endDate" data-mode="search">End Date</label>
+  <input type="date" id="endDate" name="endDate" data-mode="search">
+
+  <label for="description" data-mode="match" hidden>Description</label>
+  <textarea id="description" name="description"
+    rows="4" maxlength="500" data-mode="match" hidden></textarea>
+
+  <label for="tags" data-mode="match" hidden>Tags</label>
+  <input id="tags" name="tags" placeholder="Apple, White"
+    data-mode="match" hidden>
+
+  <label for="eventDate" data-mode="match" hidden>Event Date</label>
+  <input type="date" id="eventDate" name="eventDate"
+    data-mode="match" hidden>
+
+  <label for="locationName" data-mode="match" hidden>Location Name</label>
+  <input id="locationName" name="locationName"
+    data-mode="match" hidden>
+
+  <label for="zoneTag" data-mode="match" hidden>Area</label>
+  <select id="zoneTag" name="zoneTag" data-mode="match" hidden>
+    <option value="">-- Optional --</option>
+    {{#each zoneOptions}}
+      <option value="{{value}}">{{value}}</option>
+    {{/each}}
+  </select>
+
+  <p class="label-text">Map</p>
+  <div id="browse-map" class="map"></div>
+
+  <div class="map-actions">
+    <button type="button" id="clear-pin"
+      class="button secondary small">Clear Pin</button>
+    <span id="pin-status" class="hint">Click on the map to select a location.</span>
+  </div>
+
+  <label for="radiusMiles" data-mode="search">Search Radius</label>
+  <select id="radiusMiles" name="radiusMiles" data-mode="search">
+    <option value="">Any Distance</option>
+    <option value="0.5">0.5 miles</option>
+    <option value="1">1 mile</option>
+    <option value="3">3 miles</option>
+    <option value="5">5 miles</option>
+  </select>
+
+  <ul id="browse-errors" class="errors" hidden></ul>
+
+  <button type="submit" id="browse-submit">Search</button>
+
+  <a href="/items" class="button secondary">Reset</a>
+
+</form>
+
+<div class="page-head">
+  <h2 id="results-heading">All Posts</h2>
+</div>
+
+<div class="card-grid" id="browse-results">
     {{#each items}}
       <a class="item-card" href="/items/{{_id}}">
         {{#if coverPhoto}}
@@ -22,7 +110,11 @@
         </div>
       </a>
     {{/each}}
-  </div>
-{{else}}
-  <p class="empty">No posts yet.</p>
-{{/if}}
+</div>
+
+<p id="empty-results" class="empty" {{#if items.length}}hidden{{/if}}>
+  No items found.
+</p>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/public/js/browse.js"></script>
