@@ -114,3 +114,23 @@ export function filterItems(allItems, filters = {}) {
         return true;
     });
 }
+
+export function sortNearbyItems(allItems, latitude, longitude) {
+    return allItems
+        .filter(item =>
+            item.location &&
+            Number.isFinite(item.location.latitude) &&
+            Number.isFinite(item.location.longitude)
+        )
+        .map(item => ({
+            ...item,
+            distanceMiles: getDistance(
+                latitude,
+                longitude,
+                item.location.latitude,
+                item.location.longitude
+            )
+        }))
+        .filter(item => Number.isFinite(item.distanceMiles))
+        .sort((a, b) => a.distanceMiles - b.distanceMiles);
+}
