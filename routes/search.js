@@ -1,6 +1,10 @@
 import { Router } from 'express';
 import { items } from '../config/mongoCollections.js';
-import { filterItems, sortNearbyItems } from '../data/search.js';
+import {
+    filterItems,
+    sortNearbyItems,
+    rankSearchItems
+} from '../data/search.js';
 
 const router = Router();
 
@@ -11,7 +15,10 @@ router.get('/', async (req, res) => {
         category,
         tag,
         startDate,
-        endDate
+        endDate,
+        eventDate,
+        locationName,
+        zoneTag
     } = req.query;
 
     // Validate filter parameters
@@ -21,7 +28,10 @@ router.get('/', async (req, res) => {
         category,
         tag,
         startDate,
-        endDate
+        endDate,
+        eventDate,
+        locationName,
+        zoneTag
     };
 
     for (const key of Object.keys(filters)) {
@@ -44,7 +54,7 @@ router.get('/', async (req, res) => {
     }
 
     // Validate dates
-    for (const date of [filters.startDate, filters.endDate]) {
+    for (const date of [filters.startDate, filters.endDate,filters.eventDate]) {
         if (date) {
             const parsedDate = new Date(date);
 
@@ -65,9 +75,9 @@ router.get('/', async (req, res) => {
     }
 
     // Optional radius filter
-     const sortBy = req.query.sortBy ?? 'recent';
+     const sortBy = req.query.sortBy ?? 'relevance';
 
-    if (!['recent', 'nearby'].includes(sortBy)) {
+    if (!['relevance','recent', 'nearby'].includes(sortBy)) {
         return res.status(400).json({
             error: 'Invalid sort option.'
         });
@@ -129,9 +139,17 @@ router.get('/', async (req, res) => {
 
         const results = filterItems(allItems, filters);
 
-        return res.json(sortBy === 'nearby'
-            ? sortNearbyItems(results, filters.latitude, filters.longitude)
-            : results);
+        if (sortBy === 'nearby') {
+            return res.json(sortNearbyItems(
+                results, filters.latitude, filters.longitude
+            ));
+        }
+
+        if (sortBy === 'recent') {
+            return res.json(results);
+        }
+
+        return res.json(rankSearchItems(results, filters));
 
     } catch (e) {
         return res.status(500).json({

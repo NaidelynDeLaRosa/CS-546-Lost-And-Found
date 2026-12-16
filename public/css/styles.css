@@ -611,3 +611,27 @@ button:disabled {
     transform: translateY(0) scale(1);
   }
 }
+
+.browse-search-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.browse-search-row input {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+}
+
+#browse-filters summary {
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.browse-filter-fields {
+    display: flex;
+    flex-direction: column;
+    margin-top: 16px;
+}
