@@ -12,6 +12,7 @@ import {
   editComment,
   deleteComment,
 } from "../data/items.js";
+import { getUserById } from "../data/users.js";
 import { requireLogin, requireLoginJson } from "../middlewares.js";
 
 const router = Router();
@@ -195,6 +196,43 @@ const findItem = async (id) => {
   return itemCollection.findOne({ _id: new ObjectId(id) });
 };
 
+const buildComments = async (item, currentUser) => {
+  const allComments = item.comments || [];
+  const viewComments = [];
+
+  for (const c of allComments) {
+    let username = "Deleted";
+    if (c.userId) {
+      try {
+        const user = await getUserById(c.userId.toString());
+        username = user.username;
+      } catch (e) {
+        username = "Unknown user";
+      }
+    }
+    viewComments.push({
+      _id: c._id.toString(),
+      text: c.text,
+      username,
+      isDeleted: c.userId === null,
+      isMine:
+        !!currentUser &&
+        c.userId !== null &&
+        c.userId.toString() === currentUser._id,
+      parentCommentId: c.parentCommentId ? c.parentCommentId.toString() : null,
+      replies: [],
+    });
+  }
+
+  const topLevel = viewComments.filter((c) => c.parentCommentId === null);
+  for (const reply of viewComments.filter((c) => c.parentCommentId !== null)) {
+    const parent = topLevel.find((c) => c._id === reply.parentCommentId);
+    if (parent) parent.replies.push(reply);
+  }
+
+  return topLevel;
+};
+
 router.get("/", async (req, res) => {
   const itemCollection = await items();
   const all = await itemCollection
@@ -275,6 +313,8 @@ router.get("/:id", async (req, res) => {
     item: view,
     isOwner: !!currentUser && currentUser._id === view.userId,
     usesMap: true,
+    comments: await buildComments(item, currentUser),
+    isLoggedIn: !!currentUser,
   });
 });
 
