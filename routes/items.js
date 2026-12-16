@@ -6,6 +6,7 @@ import { ObjectId } from 'mongodb';
 import { items } from '../config/mongoCollections.js';
 import { uploadItem, editItem, deleteItem } from '../data/items.js';
 import { requireLogin, requireLoginJson } from '../middlewares.js';
+import { buildClaimView } from './claims.js';
 
 const router = Router();
 const CATEGORIES = [
@@ -187,11 +188,13 @@ router.get('/:id', async (req, res) => {
     return res.status(404).render('error', { title: 'Not Found', error: 'This post does not exist.' });
   }
   const view = toView(item);
+  delete view.claims;
   const currentUser = req.session.user;
   res.render('items/detail', {
     title: item.title,
     item: view,
     isOwner: !!currentUser && currentUser._id === view.userId,
+    claim: await buildClaimView(item, currentUser),
     usesMap: true
   });
 });
