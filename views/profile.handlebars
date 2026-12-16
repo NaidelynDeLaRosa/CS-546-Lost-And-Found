@@ -42,12 +42,42 @@
           <span class="badge {{#if isFound}}badge-found{{else}}badge-lost{{/if}}">{{typeLabel}}</span>
           <h3>{{title}}</h3>
           <p class="hint">Status: {{statusLabel}}</p>
+          {{#if pendingClaims}}
+            <span class="count-badge">{{pendingClaims}} claim(s) to review</span>
+          {{/if}}
         </div>
       </a>
     {{/each}}
   </div>
 {{else}}
   <p class="empty">You have not posted anything yet.</p>
+{{/if}}
+
+<div class="page-head">
+  <h2>My Claims</h2>
+</div>
+
+{{#if myClaims.length}}
+  <ul class="claim-summary-list">
+    {{#each myClaims}}
+      <li>
+        <a class="claim-summary" href="/items/{{itemId}}#claims">
+          {{#if coverPhoto}}
+            <img src="{{coverPhoto}}" alt="Photo of {{title}}">
+          {{else}}
+            <span class="no-photo small">No photo</span>
+          {{/if}}
+          <span class="claim-summary-text">
+            <strong>{{title}}</strong>
+            <span class="hint">Claimed {{dateText}}</span>
+          </span>
+          <span class="claim-status status-{{statusClass}}">{{statusLabel}}</span>
+        </a>
+      </li>
+    {{/each}}
+  </ul>
+{{else}}
+  <p class="empty">You have not claimed any items.</p>
 {{/if}}
 
 <p><a class="button secondary" href="/logout">Log Out</a></p>
