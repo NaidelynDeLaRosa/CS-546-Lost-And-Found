@@ -611,3 +611,124 @@ button:disabled {
     transform: translateY(0) scale(1);
   }
 }
+
+.button {
+  text-align: center;
+}
+
+#browse-form .button.secondary {
+  margin-top: 10px;
+}
+
+.verify-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  max-width: 720px;
+  margin-top: 24px;
+  padding: 24px 28px;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border-left: 4px solid var(--accent);
+}
+
+.verify-card-text {
+  flex: 1 1 280px;
+}
+
+.verify-card h2 {
+  margin: 0 0 6px;
+  font-size: 1.2rem;
+}
+
+.verify-card .hint {
+  margin: 0;
+}
+
+.verify-code-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.verify-code {
+  padding: 10px 18px;
+  font-family: 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: 4px;
+  color: var(--primary-dark);
+  background: #eef2fc;
+  border-radius: 10px;
+  min-width: 190px;
+  text-align: center;
+}
+
+.verify-code.flash {
+  animation: codeFlash 0.6s ease;
+}
+
+.verify-code-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.lead {
+  max-width: 640px;
+  color: var(--muted);
+  font-size: 1.05rem;
+}
+
+.code-input {
+  font-family: 'SFMono-Regular', Menlo, Consolas, monospace;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+.verify-result {
+  max-width: 440px;
+  margin-top: 20px;
+  padding: 18px 22px;
+  border-radius: var(--radius);
+  animation: fadeUp 0.3s ease both;
+}
+
+.verify-result p {
+  margin: 0;
+}
+
+.verify-result-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-bottom: 4px !important;
+}
+
+.verify-result.success {
+  background: #e6f6ec;
+  color: #1e5e38;
+  border-left: 4px solid #1e7a45;
+}
+
+.verify-result.success .verify-result-title::before {
+  content: '\2713  ';
+}
+
+.verify-result.failure {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-left: 4px solid var(--danger);
+}
+
+.verify-result.failure .verify-result-title::before {
+  content: '\2715  ';
+}
+
+@keyframes codeFlash {
+  0% { transform: scale(1); background: #fff4e0; }
+  40% { transform: scale(1.06); }
+  100% { transform: scale(1); background: #eef2fc; }
+}

@@ -3,6 +3,7 @@ import validation from '../validation.js';
 import { ObjectId } from 'mongodb';
 import { items } from '../config/mongoCollections.js';
 import { statusText } from './items.js';
+import { getOrCreateVerificationCode, formatCode } from '../data/verification.js';
 import {
   createUser,
   authenticateUsername,
@@ -92,9 +93,17 @@ router.get('/profile', async (req, res) => {
     .sort({ _id: -1 })
     .toArray();
 
+  let verificationCode = '';
+  try {
+    verificationCode = formatCode(await getOrCreateVerificationCode(user._id));
+  } catch (e) {
+    verificationCode = '';
+  }
+
   res.render('profile', {
     title: 'My Profile',
     user,
+    verificationCode,
     myItems: myItems.map((item) => ({
       _id: item._id.toString(),
       title: item.title,
