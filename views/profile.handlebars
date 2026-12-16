@@ -9,6 +9,21 @@
   <dd>{{user.email}}</dd>
 </dl>
 
+<section class="verify-card">
+  <div class="verify-card-text">
+    <h2>My Verification Code</h2>
+    <p class="hint">When you meet someone to hand off an item, show them your username and this code. They can confirm it is really you on the <a href="/verify">Verify a User</a> page. Keep it private otherwise.</p>
+  </div>
+  <div class="verify-code-box">
+    <span id="my-code" class="verify-code" data-code="{{verificationCode}}">&bull;&bull;&bull;-&bull;&bull;&bull;</span>
+    <div class="verify-code-actions">
+      <button type="button" id="toggle-code" class="button secondary small">Show</button>
+      <button type="button" id="regenerate-code" class="button secondary small">Get a new code</button>
+    </div>
+    <p id="code-message" class="hint" hidden></p>
+  </div>
+</section>
+
 <div class="page-head">
   <h2>My Posts</h2>
   <a class="button" href="/items/new">+ Post an Item</a>
@@ -36,3 +51,5 @@
 {{/if}}
 
 <p><a class="button secondary" href="/logout">Log Out</a></p>
+
+<script src="/public/js/profile.js"></script>

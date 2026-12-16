@@ -3,6 +3,7 @@ import nearbyRoutes from './nearby.js';
 import matchingRoutes from './matching.js';
 import searchRoutes from './search.js';
 import itemRoutes from './items.js';
+import verifyRoutes from './verify.js';
 
 const constructorMethod = (app) => {
   app.get('/', (req, res) => {
@@ -14,6 +15,7 @@ const constructorMethod = (app) => {
   app.use('/matching', matchingRoutes);
   app.use('/search', searchRoutes);
   app.use('/items', itemRoutes);
+  app.use('/verify', verifyRoutes);
 
   app.use((req, res) => {
     res.status(404).render('error', {
