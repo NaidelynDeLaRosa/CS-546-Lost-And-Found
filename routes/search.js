@@ -1,6 +1,10 @@
 import { Router } from 'express';
 import { items } from '../config/mongoCollections.js';
-import { filterItems } from '../data/search.js';
+import {
+    filterItems,
+    sortNearbyItems,
+    rankSearchItems
+} from '../data/search.js';
 
 const router = Router();
 
@@ -11,7 +15,10 @@ router.get('/', async (req, res) => {
         category,
         tag,
         startDate,
-        endDate
+        endDate,
+        eventDate,
+        locationName,
+        zoneTag
     } = req.query;
 
     // Validate filter parameters
@@ -21,7 +28,10 @@ router.get('/', async (req, res) => {
         category,
         tag,
         startDate,
-        endDate
+        endDate,
+        eventDate,
+        locationName,
+        zoneTag
     };
 
     for (const key of Object.keys(filters)) {
@@ -44,7 +54,7 @@ router.get('/', async (req, res) => {
     }
 
     // Validate dates
-    for (const date of [filters.startDate, filters.endDate]) {
+    for (const date of [filters.startDate, filters.endDate,filters.eventDate]) {
         if (date) {
             const parsedDate = new Date(date);
 
@@ -65,39 +75,58 @@ router.get('/', async (req, res) => {
     }
 
     // Optional radius filter
+     const sortBy = req.query.sortBy ?? 'relevance';
+
+    if (!['relevance','recent', 'nearby'].includes(sortBy)) {
+        return res.status(400).json({
+            error: 'Invalid sort option.'
+        });
+    }
+
+    // Optional radius filter or distance sorting
     const { latitude, longitude, radiusMiles } = req.query;
 
-    if (latitude !== undefined ||
+    if (sortBy === 'nearby' ||
+        latitude !== undefined ||
         longitude !== undefined ||
         radiusMiles !== undefined) {
 
         if (typeof latitude !== 'string' ||
             typeof longitude !== 'string' ||
-            typeof radiusMiles !== 'string' ||
             !latitude.trim() ||
             !longitude.trim()) {
             return res.status(400).json({
-                error: 'Location and radius are required.'
+                error: 'Please select a location.'
             });
         }
 
         const lat = Number(latitude);
         const lng = Number(longitude);
-        const radius = Number(radiusMiles);
 
         if (!Number.isFinite(lat) ||
             !Number.isFinite(lng) ||
             lat < -90 || lat > 90 ||
-            lng < -180 || lng > 180 ||
-            ![0.5, 1, 3, 5].includes(radius)) {
+            lng < -180 || lng > 180) {
             return res.status(400).json({
-                error: 'Invalid location or radius.'
+                error: 'Invalid location.'
             });
         }
 
         filters.latitude = lat;
         filters.longitude = lng;
-        filters.radiusMiles = radius;
+
+        if (radiusMiles !== undefined) {
+            const radius = Number(radiusMiles);
+
+            if (typeof radiusMiles !== 'string' ||
+                ![0.5, 1, 3, 5].includes(radius)) {
+                return res.status(400).json({
+                    error: 'Invalid radius.'
+                });
+            }
+
+            filters.radiusMiles = radius;
+        }
     }
 
     try {
@@ -106,11 +135,21 @@ router.get('/', async (req, res) => {
         const allItems = await itemCollection.find(
             { status: { $ne: 'returned' } },
             { projection: { claims: 0, comments: 0 } }
-        ).toArray();
+            ).sort({ _id: -1 }).toArray();
 
         const results = filterItems(allItems, filters);
 
-        return res.json(results);
+        if (sortBy === 'nearby') {
+            return res.json(sortNearbyItems(
+                results, filters.latitude, filters.longitude
+            ));
+        }
+
+        if (sortBy === 'recent') {
+            return res.json(results);
+        }
+
+        return res.json(rankSearchItems(results, filters));
 
     } catch (e) {
         return res.status(500).json({

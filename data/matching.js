@@ -8,13 +8,22 @@ function normalize(text) {
 }
 
 // Extract keywords from descriptions
-function getWords(text) {
+export function getWords(text) {
     return [...new Set(
         normalize(text)
             .split(/\W+/)
             .filter(word =>
                 word && !stopWords.includes(word)
             )
+            .map(word => {
+                if (word.length > 3 &&
+                    word.endsWith('s') &&
+                    !word.endsWith('ss')) {
+                    return word.slice(0, -1);
+                }
+
+                return word;
+            })
     )];
 }
 
@@ -23,8 +32,8 @@ export function calculateMatchScore(lost, found) {
     let score = 0;
 
     // 1. Category matching
-    if (normalize(lost.category) ===
-        normalize(found.category)) {
+    if (normalize(lost.category) &&
+    normalize(lost.category) === normalize(found.category)) {
         score += 2;
     }
 
@@ -52,8 +61,8 @@ export function calculateMatchScore(lost, found) {
     score += commonTags.length;
 
     // 4. Location matching
-    const a = lost.location;
-    const b = found.location;
+    const a = lost.location || {};
+    const b = found.location || {};
 
     const sameLocation =
         a.locationName && b.locationName &&
@@ -75,8 +84,8 @@ export function calculateMatchScore(lost, found) {
     }
 
     // 5. Date matching
-    const lostDate = new Date(lost.eventDate);
-    const foundDate = new Date(found.eventDate);
+    const lostDate = new Date(lost.eventDate || '');
+    const foundDate = new Date(found.eventDate || '');
 
     const days =
         Math.floor(foundDate.getTime() / 86400000) -

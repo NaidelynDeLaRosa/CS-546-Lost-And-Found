@@ -1,3 +1,5 @@
+import { getWords, calculateMatchScore } from './matching.js';
+
 function normalize(text) {
     return (text || "").trim().toLowerCase();
 }
@@ -43,7 +45,10 @@ export function filterItems(allItems, filters = {}) {
                 ...(item.tags || [])
             ].join(" ");
 
-            if (!normalize(text).includes(normalize(keyword))) {
+            const words = getWords(keyword);
+            const itemWords = getWords(text);
+
+            if (!words.some(word => itemWords.includes(word))) {
                 return false;
             }
         }
@@ -113,4 +118,58 @@ export function filterItems(allItems, filters = {}) {
 
         return true;
     });
+}
+
+export function sortNearbyItems(allItems, latitude, longitude) {
+    return allItems
+        .filter(item =>
+            item.location &&
+            Number.isFinite(item.location.latitude) &&
+            Number.isFinite(item.location.longitude)
+        )
+        .map(item => ({
+            ...item,
+            distanceMiles: getDistance(
+                latitude,
+                longitude,
+                item.location.latitude,
+                item.location.longitude
+            )
+        }))
+        .filter(item => Number.isFinite(item.distanceMiles))
+        .sort((a, b) => a.distanceMiles - b.distanceMiles);
+}
+
+export function rankSearchItems(allItems, filters = {}) {
+    const query = {
+        category: filters.category || '',
+        description: filters.keyword || '',
+        tags: filters.tag ? [filters.tag] : [],
+        eventDate: filters.eventDate,
+        location: {
+            locationName: filters.locationName || '',
+            zoneTag: filters.zoneTag || '',
+            latitude: filters.latitude,
+            longitude: filters.longitude
+        }
+    };
+
+    return allItems.map(item => {
+        const candidate = {
+            ...item,
+            description: [
+                item.title,
+                item.description,
+                ...(item.tags || [])
+            ].join(' ')
+        };
+
+        const score = normalize(item.type) === 'found'
+            ? calculateMatchScore(query, candidate)
+            : calculateMatchScore(candidate, query);
+
+        return { item, score };
+    })
+    .sort((a, b) => b.score - a.score)
+    .map(result => result.item);
 }

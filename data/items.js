@@ -3,6 +3,7 @@ import validation from '../validation.js';
 import {users} from '../config/mongoCollections.js';
 import {ObjectId} from 'mongodb';
 import {getUserById} from './users.js';
+import { startConversation } from './conversations.js';
 
 /*
     Manage Items (upload, edit, delete)
@@ -40,7 +41,7 @@ export const uploadItem = async (userId, type, title, category, optionalCategory
     const insertInfo = await itemCollection.insertOne(newItem);
     if (!insertInfo) throw new Error('Could not add item');
     const updateInfo = await userCollection.updateOne({_id: new ObjectId(userId)}, {$push: {items: insertInfo.insertedId}});
-    if (!updateInfo.acknowledged) throw new Error('Could not update user with new item');
+    if (updateInfo.matchedCount === 0) throw new Error('Could not update user with new item');
     return { itemCreated: true };
 }
 
@@ -77,7 +78,7 @@ export const deleteItem = async (itemId, userId) => {
     const updateInfo = await userCollection.updateOne(
         {_id: new ObjectId(userId)}, 
         {$pull: {items: new ObjectId(itemId)}});
-    if (!updateInfo.acknowledged) throw new Error('Could not update user with deleted item');
+    if (updateInfo.matchedCount === 0) throw new Error('Could not update user with deleted item');
     return { itemDeleted: true };
 }
 
@@ -135,17 +136,21 @@ export const getItemsByTags = async (tags) => {
 /*
     Manage claims (make, withdraw, accept, reject)
 */
+// makes claim given proper itemId, userId, and claimText
+// also starts conversation automatically
+// returns claimMade (boolean) and conversationId of started conversation
 export const makeClaim = async (itemId, userId, claimText) => {
     // Input validation
     itemId = validation.checkObjectId(itemId, 'itemId');
     userId = validation.checkObjectId(userId, 'userId');
     claimText = validation.checkClaimText(claimText, 'claimText');
+    // Verify User Exists
+    await getUserById(userId);
     // Get Item
     const item = await getItemById(itemId);
     if (!item) throw new Error('Item not found');
     // Check Item Status
     if (item.status === 'returned') throw new Error('Item has already been returned')
-    if (item.type === 'lost') throw new Error('Item is not available for claims')
     // Check Item Doesn't Belong to User
     if (item.userId.toString() === userId) throw new Error('Cannot claim your own item')
     // Check If User Already Has A Pending Or Accepted Claim
@@ -158,15 +163,17 @@ export const makeClaim = async (itemId, userId, claimText) => {
         itemId: new ObjectId(itemId),
         userId: new ObjectId(userId),
         claimDate: new Date(),
-        status: 'pending',
+        status: item.status === 'claim pending' ? 'on hold' : 'pending',
         claimText
     };
     const itemCollection = await items();
     const updateInfo = await itemCollection.updateOne(
         {_id: new ObjectId(itemId)}, 
         {$push: {claims: newClaim}});
-    if (!updateInfo.acknowledged) throw new Error('Could not add claim to item');
-    return { claimMade: true };
+    if (updateInfo.matchedCount === 0) throw new Error('Could not add claim to item');
+    // Make conversation
+    const conversation = await startConversation(itemId, claimId.toString(), userId);
+    return { claimMade: true, conversationId: conversation.conversationId };
 }
 
 // Claim-maker can withdraw their claim. Finds claims under an item belonging to their userId.
@@ -233,7 +240,7 @@ export const acceptClaim = async (itemId, userId, claimId) => {
     const updateInfo = await itemCollection.updateOne(
         {_id: new ObjectId(itemId), userId: new ObjectId(userId)}, 
         {$set: {claims: updatedClaims, status: 'claim pending'}});
-    if (!updateInfo.acknowledged) throw new Error('Could not update item');
+    if (updateInfo.matchedCount === 0) throw new Error('Could not update item');
     return { claimAccepted: true };
 }
 
@@ -261,7 +268,7 @@ export const rejectClaim = async (itemId, userId, claimId) => {
     const updateInfo = await itemCollection.updateOne(
         {_id: new ObjectId(itemId), userId: new ObjectId(userId)}, 
         {$set: {claims: updatedClaims}});
-    if (!updateInfo.acknowledged) throw new Error('Could not update item');
+    if (updateInfo.matchedCount === 0) throw new Error('Could not update item');
     return { claimRejected : true };
 }
 
@@ -289,7 +296,7 @@ export const confirmReturn = async (itemId, userId) => {
             status: 'returned',
             claims: updatedClaims
         }});
-    if (updateInfo.matchedCount === 0) throw new Error('Could not withdraw claim from item');
+    if (updateInfo.matchedCount === 0) throw new Error('Could not confirm return for item');
     return { itemReturned: true };
 }
 
@@ -310,6 +317,133 @@ export const getClaimsForUser = async (userId) => {
     userId = validation.checkObjectId(userId, 'userId');
     // Get Claims
     const itemCollection = await items();
-    const claims = await itemCollection.find({'claims.userId': new ObjectId(userId)}).toArray();
-    return claims;
+    const userItems = await itemCollection.find({'claims.userId': new ObjectId(userId)}).toArray();
+    // Return claims for user
+    const userClaims = [];
+    userItems.forEach(item => {
+        item.claims.forEach(claim => {
+            if (claim.userId.toString() === userId) {
+                userClaims.push({
+                    ...claim,
+                    itemId: item._id
+                });
+            }
+        });
+    });
+    return userClaims
 }
+
+/*
+    Comments
+*/
+// Add comment
+export const addComment = async (itemId, userId, text, parentCommentId = null) => {
+    // Input Validation
+    itemId = validation.checkObjectId(itemId, "itemId");
+    userId = validation.checkObjectId(userId, "userId");
+    text = validation.checkCommentText(text, "text");
+    if (parentCommentId !== null) {
+        parentCommentId = validation.checkObjectId(parentCommentId, "parentCommentId")
+    }
+    // Verify User Exists
+    const user = await getUserById(userId);
+    if (!user) throw Error('User not found')
+    // Get Item
+    const item = await getItemById(itemId);
+    // Verify Parent Comment Exists (If Reply)
+    if (parentCommentId !== null) {
+        const parentComment = item.comments.find(comment => comment._id.toString() === parentCommentId);
+        if (!parentComment || !parentComment.userId) throw Error('Parent comment not found or has been deleted');
+    }
+    // Create Comment
+    const newComment = {
+        _id: new ObjectId(),
+        userId: new ObjectId(userId),
+        text,
+        parentCommentId: parentCommentId ? new ObjectId(parentCommentId) : null,
+    };
+    // Add Comment to Item
+    const itemCollection = await items();
+    const updateInfo = await itemCollection.updateOne(
+        { _id: new ObjectId(itemId) },
+        { $push: { comments: newComment } }
+    );
+    if (updateInfo.matchedCount === 0) throw new Error('Could not add comment to item');
+    return { commentAdded: true };
+};
+
+// Get comments for an item
+export const getComments = async (itemId) => {
+    // Input Validation
+    itemId = validation.checkObjectId(itemId, "itemId");
+    // Get Item
+    const item = await getItemById(itemId);
+    return item.comments;
+};
+
+export const editComment = async (itemId, commentId, userId, text) => {
+    // Input Validation
+    itemId = validation.checkObjectId(itemId, "itemId");
+    commentId = validation.checkObjectId(commentId, "commentId");
+    userId = validation.checkObjectId(userId, "userId");
+    text = validation.checkCommentText(text, "text");
+    // Get Item
+    const item = await getItemById(itemId);
+    // Find Comment
+    const comment = item.comments.find(comment => comment._id.toString() === commentId);
+    if (!comment) throw new Error('Comment not found');
+    // Verify User Owns Comment
+    if (!comment.userId || comment.userId.toString() !== userId) throw new Error('User does not own comment');
+    // Update Comment
+    const itemCollection = await items();
+    const updateInfo = await itemCollection.updateOne(
+        {
+            _id: new ObjectId(itemId),
+            comments: {
+                $elemMatch: { 
+                    _id: new ObjectId(commentId), 
+                    userId: new ObjectId(userId) 
+                }
+            }
+        },
+        {$set: { "comments.$.text": text }}
+    );
+    if (updateInfo.matchedCount === 0) throw new Error('Could not update comment');
+    return { commentEdited: true };
+};
+
+// "Soft Deletes" comments. replaces userId with null and replaces text with 'This comment has been deleted.'
+export const deleteComment = async (itemId, commentId, userId) => {
+    // Input Validation
+    itemId = validation.checkObjectId(itemId, "itemId");
+    commentId = validation.checkObjectId(commentId, "commentId");
+    userId = validation.checkObjectId(userId, "userId");
+    // Get Item
+    const item = await getItemById(itemId);
+    // Find Comment
+    const comment = item.comments.find(comment => comment._id.toString() === commentId);
+    if (!comment) throw new Error('Comment not found');
+    // Verify User Owns Comment
+    if (!comment.userId || comment.userId.toString() !== userId) throw new Error('User does not own comment');
+    // Delete Comment
+    const itemCollection = await items();
+    const updateInfo = await itemCollection.updateOne(
+        {
+            _id: new ObjectId(itemId),
+            comments: {
+                $elemMatch: { 
+                    _id: new ObjectId(commentId), 
+                    userId: new ObjectId(userId) 
+                }
+            }
+        },
+        {$set: 
+            { 
+                "comments.$.text": 'This comment has been deleted.',
+                "comments.$.userId": null
+            }
+        }
+    );
+    if (updateInfo.matchedCount === 0) throw new Error('Could not delete comment');
+    return { commentDeleted : true };
+};
