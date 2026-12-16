@@ -1,13 +1,23 @@
+import {validateMatchingItem} from '../public/js/searchValidation.js';
+
 const stopWords = [
-    "a", "an", "the", "in", "on",
-    "at", "of", "with", "and", "is"
+    "a",
+    "an",
+    "the",
+    "in",
+    "on",
+    "at",
+    "of",
+    "with",
+    "and",
+    "is"
 ];
 
 function normalize(text) {
     return text.trim().toLowerCase();
 }
 
-// Extract keywords from descriptions
+// Extract keywords
 export function getWords(text) {
     return [...new Set(
         normalize(text)
@@ -31,13 +41,13 @@ export function getWords(text) {
 export function calculateMatchScore(lost, found) {
     let score = 0;
 
-    // 1. Category matching
+    // 1. Category
     if (normalize(lost.category) &&
     normalize(lost.category) === normalize(found.category)) {
         score += 2;
     }
 
-    // 2. Description matching
+    // 2. Description
     const lostWords = getWords(lost.description);
     const foundWords = getWords(found.description);
 
@@ -47,7 +57,7 @@ export function calculateMatchScore(lost, found) {
 
     score += commonWords.length;
 
-    // 3. Tag matching
+    // 3. Tag
     const lostTags = [...new Set(
         (lost.tags || []).map(normalize)
     )];
@@ -60,7 +70,7 @@ export function calculateMatchScore(lost, found) {
 
     score += commonTags.length;
 
-    // 4. Location matching
+    // 4. Location
     const a = lost.location || {};
     const b = found.location || {};
 
@@ -83,7 +93,7 @@ export function calculateMatchScore(lost, found) {
         score += 2;
     }
 
-    // 5. Date matching
+    // 5. Date
     const lostDate = new Date(lost.eventDate || '');
     const foundDate = new Date(found.eventDate || '');
 
@@ -101,8 +111,15 @@ export function calculateMatchScore(lost, found) {
     return score;
 }
 
-// Find and rank potential matches
+// Find and rank
 export function findMatches(item, allItems) {
+
+    validateMatchingItem(item);
+
+if (!Array.isArray(allItems)) {
+    throw new Error('Items must be an array');
+}
+
     const itemType = normalize(item.type);
 
     const targetType =
