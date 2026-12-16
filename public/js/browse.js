@@ -1,3 +1,5 @@
+import { validateSearchFilters } from './searchValidation.js';
+
 const form = document.getElementById('browse-form');
 const filterPanel = document.getElementById('browse-filters');
 const results = document.getElementById('browse-results');
@@ -36,7 +38,7 @@ map.on('click', event => {
     }
 
     document.getElementById('pin-status').textContent =
-        'Location selected.';
+        'Location selected';
 });
 
 document.getElementById('clear-pin').addEventListener('click', () => {
@@ -49,7 +51,7 @@ document.getElementById('clear-pin').addEventListener('click', () => {
     longitude = '';
 
     document.getElementById('pin-status').textContent =
-        'No location selected.';
+        'No location selected';
 });
 
 // Display search or matching results
@@ -110,9 +112,15 @@ form.addEventListener('submit', async event => {
         const params = new URLSearchParams();
 
         for (const key of [
-            'keyword', 'type', 'category', 'tag',
-            'startDate', 'endDate', 'eventDate',
-            'locationName', 'zoneTag'
+            'keyword',
+            'type',
+            'category',
+            'tag',
+            'startDate',
+            'endDate',
+            'eventDate',
+            'locationName',
+            'zoneTag'
         ]) {
             const value = form.elements[key].value.trim();
 
@@ -129,7 +137,7 @@ form.addEventListener('submit', async event => {
         if ((radius || sortBy === 'nearby') &&
             (!latitude || !longitude)) {
             filterPanel.open = true;
-            throw new Error('Please select a location on the map.');
+            throw new Error('Please select a location on the map');
         }
 
         if (latitude && longitude) {
@@ -140,6 +148,8 @@ form.addEventListener('submit', async event => {
         if (radius) {
             params.set('radiusMiles', radius);
         }
+
+        validateSearchFilters(Object.fromEntries(params));
 
         const response = await fetch('/search?' + params.toString());
 
