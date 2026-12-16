@@ -3,6 +3,7 @@ import validation from '../validation.js';
 import {users} from '../config/mongoCollections.js';
 import {ObjectId} from 'mongodb';
 import {getUserById} from './users.js';
+import { startConversation } from './conversations.js';
 
 /*
     Manage Items (upload, edit, delete)
@@ -135,6 +136,9 @@ export const getItemsByTags = async (tags) => {
 /*
     Manage claims (make, withdraw, accept, reject)
 */
+// makes claim given proper itemId, userId, and claimText
+// also starts conversation automatically
+// returns claimMade (boolean) and conversationId of started conversation
 export const makeClaim = async (itemId, userId, claimText) => {
     // Input validation
     itemId = validation.checkObjectId(itemId, 'itemId');
@@ -167,7 +171,9 @@ export const makeClaim = async (itemId, userId, claimText) => {
         {_id: new ObjectId(itemId)}, 
         {$push: {claims: newClaim}});
     if (updateInfo.matchedCount === 0) throw new Error('Could not add claim to item');
-    return { claimMade: true };
+    // Make conversation
+    const conversation = await startConversation(itemId, claimId.toString(), userId);
+    return { claimMade: true, conversationId: conversation.conversationId };
 }
 
 // Claim-maker can withdraw their claim. Finds claims under an item belonging to their userId.
@@ -406,6 +412,7 @@ export const editComment = async (itemId, commentId, userId, text) => {
     return { commentEdited: true };
 };
 
+// "Soft Deletes" comments. replaces userId with null and replaces text with 'This comment has been deleted.'
 export const deleteComment = async (itemId, commentId, userId) => {
     // Input Validation
     itemId = validation.checkObjectId(itemId, "itemId");
@@ -432,7 +439,7 @@ export const deleteComment = async (itemId, commentId, userId) => {
         },
         {$set: 
             { 
-                "comments.$.text": 'This comment has been deleted',
+                "comments.$.text": 'This comment has been deleted.',
                 "comments.$.userId": null
             }
         }

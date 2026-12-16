@@ -1,3 +1,5 @@
+import { getWords, calculateMatchScore } from './matching.js';
+
 function normalize(text) {
     return (text || "").trim().toLowerCase();
 }
@@ -43,9 +45,15 @@ export function filterItems(allItems, filters = {}) {
                 ...(item.tags || [])
             ].join(" ");
 
-            if (!normalize(text).includes(normalize(keyword))) {
-                return false;
-            }
+            const words = getWords(keyword);
+            const itemWords = getWords(text);
+
+            if (!words.some(word => itemWords.some(itemWord => itemWord === word ||
+                (word.length >= 3 && itemWord.startsWith(word))
+            )
+)) {
+    return false;
+}
         }
 
         // 2. Type filter
@@ -133,4 +141,45 @@ export function sortNearbyItems(allItems, latitude, longitude) {
         }))
         .filter(item => Number.isFinite(item.distanceMiles))
         .sort((a, b) => a.distanceMiles - b.distanceMiles);
+}
+
+export function rankSearchItems(allItems, filters = {}) {
+    const query = {
+        category: filters.category || '',
+        description: filters.keyword || '',
+        tags: filters.tag ? [filters.tag] : [],
+        eventDate: filters.eventDate,
+        location: {
+            locationName: filters.locationName || '',
+            zoneTag: filters.zoneTag || '',
+            latitude: filters.latitude,
+            longitude: filters.longitude
+        }
+    };
+
+    return allItems.map(item => {
+        const candidate = {
+            ...item,
+            description: [
+                item.title,
+                item.description,
+                ...(item.tags || [])
+            ].join(' ')
+        };
+
+        const score = normalize(item.type) === 'found'
+            ? calculateMatchScore(query, candidate)
+            : calculateMatchScore(candidate, query);
+
+        const queryWords = getWords(filters.keyword || '');
+        const itemWords = getWords(candidate.description);
+
+        const partialScore = queryWords.filter(word =>
+            !itemWords.includes(word) && 
+            word.length >= 3 && itemWords.some(itemWord => itemWord.startsWith(word))).length;
+
+return { item, score: score + partialScore };
+    })
+    .sort((a, b) => b.score - a.score)
+    .map(result => result.item);
 }

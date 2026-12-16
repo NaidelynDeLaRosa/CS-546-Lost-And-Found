@@ -1,5 +1,5 @@
 const form = document.getElementById('browse-form');
-const mode = document.getElementById('mode');
+const filterPanel = document.getElementById('browse-filters');
 const results = document.getElementById('browse-results');
 const errorList = document.getElementById('browse-errors');
 const emptyResults = document.getElementById('empty-results');
@@ -10,44 +10,6 @@ const originalCards = Array.from(results.children);
 let latitude = '';
 let longitude = '';
 
-// Switch search modes
-function updateMode() {
-    const matching = mode.value === 'match';
-
-    document.querySelectorAll('[data-mode]').forEach(element => {
-        const active = element.dataset.mode === mode.value;
-
-        element.hidden = !active;
-
-        if ('disabled' in element) {
-            element.disabled = !active;
-        }
-    });
-
-    document.getElementById('type').required = matching;
-    document.getElementById('category').required = matching;
-    document.getElementById('description').required = matching;
-    document.getElementById('eventDate').required = matching;
-
-    submitButton.textContent = matching ? 'Find Matches' : 'Search';
-}
-
-const toggleButton = document.getElementById('toggle-match-mode');
-
-toggleButton.addEventListener('click', () => {
-    if (mode.value === 'search') {
-        mode.value = 'match';
-        toggleButton.textContent = 'Back to Search';
-    } else {
-        mode.value = 'search';
-        toggleButton.textContent = 'Find Matches';
-    }
-
-    updateMode();
-});
-
-updateMode();
-
 // Initialize map
 const map = L.map('browse-map')
     .setView([40.7448, -74.0256], 14);
@@ -56,6 +18,11 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; OpenStreetMap contributors'
 }).addTo(map);
 
+filterPanel.addEventListener('toggle', () => {
+    if (filterPanel.open) {
+        map.invalidateSize();
+    }
+});
 let marker;
 
 map.on('click', event => {
@@ -116,13 +83,6 @@ function displayResults(items) {
             card.appendChild(body);
         }
 
-        if (item.matchScore !== undefined) {
-            const score = document.createElement('p');
-            score.className = 'badge badge-status';
-            score.textContent = 'Match Score: ' + item.matchScore;
-
-            card.querySelector('.item-card-body').appendChild(score);
-        }
 
         if (Number.isFinite(item.distanceMiles)) {
             const distance = document.createElement('p');
@@ -147,60 +107,41 @@ form.addEventListener('submit', async event => {
     submitButton.disabled = true;
 
     try {
-        let response;
+        const params = new URLSearchParams();
 
-        if (mode.value === 'match') {
-            response = await fetch('/matching', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    targetType: form.elements.type.value,
-                    category: form.elements.category.value,
-                    description: form.elements.description.value,
-                    tags: form.elements.tags.value,
-                    eventDate: form.elements.eventDate.value,
-                    locationName: form.elements.locationName.value,
-                    zoneTag: form.elements.zoneTag.value,
-                    latitude,
-                    longitude
-                })
-            });
-        } else {
-            const params = new URLSearchParams();
+        for (const key of [
+            'keyword', 'type', 'category', 'tag',
+            'startDate', 'endDate', 'eventDate',
+            'locationName', 'zoneTag'
+        ]) {
+            const value = form.elements[key].value.trim();
 
-            for (const key of [
-                'keyword', 'type', 'category',
-                'tag', 'startDate', 'endDate'
-            ]) {
-                const value = form.elements[key].value.trim();
-
-                if (value) {
-                    params.set(key, value);
-                }
+            if (value) {
+                params.set(key, value);
             }
-
-            const sortBy = form.elements.sortBy.value;
-            const radius = form.elements.radiusMiles.value;
-
-            params.set('sortBy', sortBy);
-
-            if (radius || sortBy === 'nearby') {
-                if (!latitude || !longitude) {
-                throw new Error('Please select a location on the map.');
-                }
-
-                params.set('latitude', latitude);
-                params.set('longitude', longitude);
-
-                if (radius) {
-                    params.set('radiusMiles', radius);
-                }
-            }
-
-            response = await fetch('/search?' + params.toString());
         }
+
+        const sortBy = form.elements.sortBy.value;
+        const radius = form.elements.radiusMiles.value;
+
+        params.set('sortBy', sortBy);
+
+        if ((radius || sortBy === 'nearby') &&
+            (!latitude || !longitude)) {
+            filterPanel.open = true;
+            throw new Error('Please select a location on the map.');
+        }
+
+        if (latitude && longitude) {
+            params.set('latitude', latitude);
+            params.set('longitude', longitude);
+        }
+
+        if (radius) {
+            params.set('radiusMiles', radius);
+        }
+
+        const response = await fetch('/search?' + params.toString());
 
         const data = await response.json();
 
@@ -209,14 +150,11 @@ form.addEventListener('submit', async event => {
         }
 
         document.getElementById('results-heading').textContent =
-            mode.value === 'match'
-                ? 'Potential Matches'
-                : 'Search Results';
-
+            'Search Results';
         displayResults(data);
 
         sessionStorage.setItem('browseSearch', JSON.stringify({
-            mode: mode.value,
+            filtersOpen: filterPanel.open,
             fields: Object.fromEntries(new FormData(form)),
             latitude,
             longitude
@@ -238,14 +176,7 @@ const savedSearch = sessionStorage.getItem('browseSearch');
 if (savedSearch) {
     const saved = JSON.parse(savedSearch);
 
-    mode.value = saved.mode;
-
-    toggleButton.textContent =
-        mode.value === 'match'
-            ? 'Back to Search'
-            : 'Find Matches';
-
-    updateMode();
+    filterPanel.open = saved.filtersOpen === true;
 
     for (const key of Object.keys(saved.fields)) {
         if (form.elements[key]) {
