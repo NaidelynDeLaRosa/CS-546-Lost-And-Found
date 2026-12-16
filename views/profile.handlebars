@@ -9,6 +9,21 @@
   <dd>{{user.email}}</dd>
 </dl>
 
+<section class="verify-card">
+  <div class="verify-card-text">
+    <h2>My Verification Code</h2>
+    <p class="hint">When you meet someone to hand off an item, show them your username and this code. They can confirm it is really you on the <a href="/verify">Verify a User</a> page. Keep it private otherwise.</p>
+  </div>
+  <div class="verify-code-box">
+    <span id="my-code" class="verify-code" data-code="{{verificationCode}}">&bull;&bull;&bull;-&bull;&bull;&bull;</span>
+    <div class="verify-code-actions">
+      <button type="button" id="toggle-code" class="button secondary small">Show</button>
+      <button type="button" id="regenerate-code" class="button secondary small">Get a new code</button>
+    </div>
+    <p id="code-message" class="hint" hidden></p>
+  </div>
+</section>
+
 <div class="page-head">
   <h2>My Posts</h2>
   <a class="button" href="/items/new">+ Post an Item</a>
@@ -27,6 +42,9 @@
           <span class="badge {{#if isFound}}badge-found{{else}}badge-lost{{/if}}">{{typeLabel}}</span>
           <h3>{{title}}</h3>
           <p class="hint">Status: {{statusLabel}}</p>
+          {{#if pendingClaims}}
+            <span class="count-badge">{{pendingClaims}} claim(s) to review</span>
+          {{/if}}
         </div>
       </a>
     {{/each}}
@@ -35,4 +53,33 @@
   <p class="empty">You have not posted anything yet.</p>
 {{/if}}
 
+<div class="page-head">
+  <h2>My Claims</h2>
+</div>
+
+{{#if myClaims.length}}
+  <ul class="claim-summary-list">
+    {{#each myClaims}}
+      <li>
+        <a class="claim-summary" href="/items/{{itemId}}#claims">
+          {{#if coverPhoto}}
+            <img src="{{coverPhoto}}" alt="Photo of {{title}}">
+          {{else}}
+            <span class="no-photo small">No photo</span>
+          {{/if}}
+          <span class="claim-summary-text">
+            <strong>{{title}}</strong>
+            <span class="hint">Claimed {{dateText}}</span>
+          </span>
+          <span class="claim-status status-{{statusClass}}">{{statusLabel}}</span>
+        </a>
+      </li>
+    {{/each}}
+  </ul>
+{{else}}
+  <p class="empty">You have not claimed any items.</p>
+{{/if}}
+
 <p><a class="button secondary" href="/logout">Log Out</a></p>
+
+<script src="/public/js/profile.js"></script>

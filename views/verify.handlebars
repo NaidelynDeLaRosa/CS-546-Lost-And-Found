@@ -1,0 +1,21 @@
+<h1>Verify a User</h1>
+<p class="lead">Meeting someone to hand off an item? Ask for their <strong>username</strong> and <strong>verification code</strong> (they can find it on their profile page), then enter them below.</p>
+
+<ul id="error-list" class="errors" hidden></ul>
+
+<form id="verify-form" class="form" novalidate>
+  <label for="username">Their username</label>
+  <input type="text" id="username" name="username" value="{{username}}" maxlength="15" autocomplete="off">
+
+  <label for="code">Their verification code</label>
+  <input type="text" id="code" name="code" maxlength="7" placeholder="e.g. ABC-123" autocomplete="off" class="code-input">
+
+  <button type="submit" id="verify-button">Verify</button>
+</form>
+
+<div id="verify-result" class="verify-result" hidden>
+  <p id="verify-result-title" class="verify-result-title"></p>
+  <p id="verify-result-text"></p>
+</div>
+
+<script src="/public/js/verify.js"></script>
