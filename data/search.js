@@ -1,4 +1,6 @@
 import { getWords, calculateMatchScore } from './matching.js';
+import {validateSearchFilters,validateCoordinates
+} from '../public/js/searchValidation.js';
 
 function normalize(text) {
     return (text || "").trim().toLowerCase();
@@ -22,7 +24,15 @@ function getDistance(lat1, lon1, lat2, lon2) {
 }
 
 // Search and filter items
+
 export function filterItems(allItems, filters = {}) {
+
+    if (!Array.isArray(allItems)) {
+        throw new Error('Items must be an array');
+    }
+
+    filters = validateSearchFilters(filters);
+
     const {
         keyword,
         type,
@@ -124,6 +134,15 @@ export function filterItems(allItems, filters = {}) {
 }
 
 export function sortNearbyItems(allItems, latitude, longitude) {
+
+    if (!Array.isArray(allItems)) {
+    throw new Error('Items must be an array');
+}
+
+const coords = validateCoordinates(latitude, longitude);
+latitude = coords.latitude;
+longitude = coords.longitude;
+
     return allItems
         .filter(item =>
             item.location &&
@@ -144,6 +163,13 @@ export function sortNearbyItems(allItems, latitude, longitude) {
 }
 
 export function rankSearchItems(allItems, filters = {}) {
+
+    if (!Array.isArray(allItems)) {
+    throw new Error('Items must be an array.');
+}
+
+filters = validateSearchFilters(filters);
+    
     const query = {
         category: filters.category || '',
         description: filters.keyword || '',

@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { ObjectId } from 'mongodb';
 import { items } from '../config/mongoCollections.js';
 import { findMatches } from '../data/matching.js';
+import {validateMatchingItem} from '../public/js/searchValidation.js';
 
 const router = Router();
 
@@ -110,6 +111,14 @@ router.get('/:itemId', async (req, res) => {
             longitude
         }
     };
+
+    try {
+        validateMatchingItem(queryItem);
+    } catch (e) {
+        return res.status(400).json({
+            error: e.message
+        });
+    }
 
     try {
         const itemCollection = await items();
