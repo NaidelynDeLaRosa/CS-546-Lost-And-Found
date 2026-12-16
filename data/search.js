@@ -48,9 +48,12 @@ export function filterItems(allItems, filters = {}) {
             const words = getWords(keyword);
             const itemWords = getWords(text);
 
-            if (!words.some(word => itemWords.includes(word))) {
-                return false;
-            }
+            if (!words.some(word => itemWords.some(itemWord => itemWord === word ||
+                (word.length >= 3 && itemWord.startsWith(word))
+            )
+)) {
+    return false;
+}
         }
 
         // 2. Type filter
@@ -168,7 +171,14 @@ export function rankSearchItems(allItems, filters = {}) {
             ? calculateMatchScore(query, candidate)
             : calculateMatchScore(candidate, query);
 
-        return { item, score };
+        const queryWords = getWords(filters.keyword || '');
+        const itemWords = getWords(candidate.description);
+
+        const partialScore = queryWords.filter(word =>
+            !itemWords.includes(word) && 
+            word.length >= 3 && itemWords.some(itemWord => itemWord.startsWith(word))).length;
+
+return { item, score: score + partialScore };
     })
     .sort((a, b) => b.score - a.score)
     .map(result => result.item);
