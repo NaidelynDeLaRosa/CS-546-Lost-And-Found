@@ -125,7 +125,13 @@ const exportedMethods = {
     checkClaimText(string, fieldName) {
         if (!string || typeof string !== 'string' || string.trim().length === 0) throw new Error(`${fieldName} must be a non-empty string!`);
         string = string.trim();
-        if (string.length > 500) throw new Error(`${fieldName} must be under 500 characters!`);
+        if (string.length > 500) throw new Error(`${fieldName} must be at most 500 characters!`);
+        return string;
+    },
+    checkCommentText(string, fieldName) {
+        if (!string || typeof string !== 'string' || string.trim().length === 0) throw new Error(`${fieldName} must be a non-empty string!`);
+        string = string.trim();
+        if (string.length > 500) throw new Error(`${fieldName} must be at most 500 characters!`);
         return string;
     }
 }
