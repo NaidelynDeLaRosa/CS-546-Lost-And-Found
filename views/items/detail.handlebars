@@ -43,6 +43,86 @@
       <button type="button" id="delete-button" class="button danger" data-id="{{item._id}}">Delete Post</button>
     </div>
   {{/if}}
+  <section id="comments" class="comments" data-item-id="{{item._id}}">
+    <h2>Comments</h2>
+    <ul id="comment-errors" class="errors" role="alert" hidden></ul>
+
+    {{#if isLoggedIn}}
+      <form id="comment-form" class="comment-form">
+        <label for="comment-text">Ask a question or share a lead</label>
+        <p id="comment-help" class="hint"> Comments are public. Up to 500 characters.</p> 
+        <textarea name="text" id="comment-text" maxlength="500" required aria-describedby="comment-help"></textarea>
+        <button type="submit" class="button">Post Comment</button>
+      </form>
+    {{else}}
+      <p><a href="/login">Log in</a> to leave a comment.</p>
+    {{/if}}
+
+    {{#if comments.length}}
+      <ul class="comment-list">
+        {{#each comments}}
+          <li class="comment" data-comment-id="{{_id}}">
+            <p class="comment-author">{{username}}</p>
+            <p class="comment-text pre-line">{{text}}</p>
+
+            <div class="comment-actions">
+              {{#if isMine}}
+                <button type="button" class="edit-comment"
+                aria-expanded="false" aria-controls="edit-form-{{_id}}">Edit</button>
+                <button type="button" class="delete-comment">Delete</button>
+              {{/if}}
+              {{#if ../isLoggedIn}}
+                {{#unless isDeleted}}
+                  <button type="button" class="reply-comment" aria-label="Reply to {{username}}" aria-expanded="false" aria-controls="reply-form-{{_id}}">Reply</button>
+                {{/unless}}
+              {{/if}}
+            </div>
+
+            {{#if isMine}}
+              <form class="edit-form" id="edit-form-{{_id}}" hidden>
+                <label for="edit-text-{{_id}}">Edit your comment</label>
+                <textarea name="text" id="edit-text-{{_id}}" maxlength="500" required>{{text}}</textarea>
+                <button type="submit" class="button">Save</button>
+                <button type="button" class="button secondary cancel-edit">Cancel</button>
+              </form>
+            {{/if}}
+
+            <form class="reply-form" id="reply-form-{{_id}}" hidden>
+              <label for="reply-text-{{_id}}">Reply to {{userName}}</label>
+              <textarea name="text" maxlength="500" id="reply-text-{{_id}}" required></textarea>
+              <button type="submit" class="button">Post Reply</button>
+            </form>
+
+            {{#if replies.length}}
+              <ul class="reply-list">
+                {{#each replies}}
+                  <li class="comment reply" data-comment-id="{{_id}}">
+                    <p class="comment-author">{{username}}</p>
+                    <p class="comment-text pre-line">{{text}}</p>
+                    {{#if isMine}}
+                      <div class="comment-actions">
+                        <button type="button" class="edit-comment"
+                        aria-expanded="false" aria-controls="edit-form-{{_id}}">Edit</button>
+                        <button type="button" class="delete-comment">Delete</button>
+                      </div>
+                      <form class="edit-form" id="edit-form-{{_id}}" hidden>
+                        <label for="edit-text-{{_id}}">Edit your comment</label>
+                        <textarea id="edit-text-{{_id}}" name="text" maxlength="500" required>{{text}}</textarea>
+                        <button type="submit" class="button">Save</button>
+                        <button type="button" class="button secondary cancel-edit">Cancel</button>
+                      </form>
+                    {{/if}}
+                  </li>
+                {{/each}}
+              </ul>
+            {{/if}}
+          </li>
+        {{/each}}
+      </ul>
+    {{else}}
+      <p>No comments yet. Be the first to ask a question or share a lead.</p>
+    {{/if}}
+  </section>
 </article>
 
 {{#if claim.showPanel}}
@@ -185,3 +265,4 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="/public/js/item_detail.js"></script>
+<script src="/public/js/comments.js"></script>

@@ -22,7 +22,7 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  font-family: 'Inter', Arial, Helvetica, sans-serif;
+  font-family: "Inter", Arial, Helvetica, sans-serif;
   background: var(--bg);
   color: var(--text);
   line-height: 1.5;
@@ -115,7 +115,10 @@ h1 {
   border: 1px solid var(--border);
   border-radius: 8px;
   background: #fafbfd;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
 }
 
 .form input:focus {
@@ -137,7 +140,10 @@ button,
   border-radius: 8px;
   text-decoration: none;
   cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.2s ease;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    background 0.2s ease;
 }
 
 button:hover,
@@ -235,9 +241,16 @@ button:active,
 }
 
 @keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-6px); }
-  75% { transform: translateX(6px); }
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -274,7 +287,9 @@ button:active,
   border: 1px solid var(--border);
   border-radius: 8px;
   background: #fafbfd;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .form textarea {
@@ -519,7 +534,9 @@ button:disabled {
   box-shadow: var(--shadow);
   color: inherit;
   text-decoration: none;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
   animation: fadeUp 0.4s ease both;
 }
 
@@ -657,7 +674,7 @@ button:disabled {
 
 .verify-code {
   padding: 10px 18px;
-  font-family: 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-family: "SFMono-Regular", Menlo, Consolas, monospace;
   font-size: 1.6rem;
   font-weight: 700;
   letter-spacing: 4px;
@@ -684,7 +701,7 @@ button:disabled {
 }
 
 .code-input {
-  font-family: 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-family: "SFMono-Regular", Menlo, Consolas, monospace;
   letter-spacing: 3px;
   text-transform: uppercase;
 }
@@ -714,7 +731,7 @@ button:disabled {
 }
 
 .verify-result.success .verify-result-title::before {
-  content: '\2713  ';
+  content: "\2713  ";
 }
 
 .verify-result.failure {
@@ -724,36 +741,44 @@ button:disabled {
 }
 
 .verify-result.failure .verify-result-title::before {
-  content: '\2715  ';
+  content: "\2715  ";
 }
 
 @keyframes codeFlash {
-  0% { transform: scale(1); background: #fff4e0; }
-  40% { transform: scale(1.06); }
-  100% { transform: scale(1); background: #eef2fc; }
+  0% {
+    transform: scale(1);
+    background: #fff4e0;
+  }
+  40% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+    background: #eef2fc;
+  }
 }
 .browse-search-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
 }
 
 .browse-search-row input {
-    flex: 1;
-    min-width: 0;
-    margin: 0;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
 }
 
 #browse-filters summary {
-    cursor: pointer;
-    font-weight: 500;
+  cursor: pointer;
+  font-weight: 500;
 }
 
 .browse-filter-fields {
-    display: flex;
-    flex-direction: column;
-    margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  margin-top: 16px;
 }
 
 .claims-panel {
@@ -943,7 +968,9 @@ button:disabled {
   box-shadow: var(--shadow);
   color: inherit;
   text-decoration: none;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .claim-summary:hover {
@@ -981,4 +1008,117 @@ button:disabled {
 
 .item-card-body .count-badge {
   margin-top: 4px;
+}
+/* ---------- Comments (Public Post Comments feature) ---------- */
+.comments {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+
+.comment-form,
+.reply-form,
+.edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 600px;
+  margin: 12px 0 16px;
+}
+
+.reply-form[hidden],
+.edit-form[hidden] {
+  display: none;
+}
+
+.comments label {
+  font-weight: 600;
+}
+
+.comments textarea {
+  min-height: 80px;
+  padding: 10px 12px;
+  font: inherit;
+  border: 1px solid var(--muted);
+  border-radius: 8px;
+  resize: vertical;
+}
+
+.comments form .button {
+  align-self: flex-start;
+}
+
+.comment-list,
+.reply-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.comment {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.reply-list {
+  margin-top: 8px;
+  margin-left: 20px;
+  padding-left: 16px;
+  border-left: 3px solid var(--border);
+}
+
+.comment.reply {
+  border-bottom: none;
+  padding: 8px 0;
+}
+
+.comment-author {
+  margin: 0;
+  font-weight: 600;
+}
+
+.comment-text {
+  margin: 4px 0 8px;
+}
+
+.comment-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.comment-actions button {
+  min-height: 32px;
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--primary);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.comment-actions button:hover {
+  background: #eef2fc;
+  transform: none;
+  box-shadow: none;
+}
+
+.comment-actions .delete-comment {
+  color: var(--danger);
+}
+
+.comments button:focus-visible,
+.comments textarea:focus-visible,
+.comments a:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.comment-deleted > .comment-author,
+.comment-deleted > .comment-text {
+  color: var(--muted);
+  font-style: italic;
+  font-weight: 400;
 }
