@@ -13,7 +13,7 @@ import { requireLoginJson } from '../middlewares.js';
 
 const router = Router();
 
-const CHAT_READY = false;
+const CHAT_READY = true;
 
 const ACTIVE = ['pending', 'accepted', 'on hold'];
 const CLAIM_MIN = 10;

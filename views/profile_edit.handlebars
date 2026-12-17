@@ -1,0 +1,47 @@
+<h1>Edit Profile</h1>
+<p><a href="/profile">&larr; Back to my profile</a></p>
+
+<div class="edit-sections">
+  <section class="form-section">
+    <h2>Personal details</h2>
+    <ul id="details-errors" class="errors" role="alert" hidden></ul>
+
+    <form id="details-form" class="form" novalidate>
+      <label for="firstName">First name</label>
+      <input type="text" id="firstName" name="firstName" value="{{user.firstName}}" maxlength="20" autocomplete="given-name">
+
+      <label for="lastName">Last name</label>
+      <input type="text" id="lastName" name="lastName" value="{{user.lastName}}" maxlength="20" autocomplete="family-name">
+
+      <label for="username">Username (5-15 letters or numbers)</label>
+      <input type="text" id="username" name="username" value="{{user.username}}" maxlength="15" autocomplete="username">
+
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" value="{{user.email}}" autocomplete="email">
+
+      <button type="submit" id="details-button">Save Changes</button>
+    </form>
+  </section>
+
+  <section class="form-section">
+    <h2>Change password</h2>
+    <ul id="password-errors" class="errors" role="alert" hidden></ul>
+    <p id="password-success" class="success-box" role="status" hidden>Your password was changed.</p>
+
+    <form id="password-form" class="form" novalidate>
+      <label for="currentPassword">Current password</label>
+      <input type="password" id="currentPassword" name="currentPassword" autocomplete="current-password">
+
+      <label for="newPassword">New password</label>
+      <input type="password" id="newPassword" name="newPassword" autocomplete="new-password" aria-describedby="password-rules">
+      <p id="password-rules" class="hint">At least 8 characters, with an uppercase letter, a lowercase letter, a number, and a special character. No spaces.</p>
+
+      <label for="confirmPassword">Confirm new password</label>
+      <input type="password" id="confirmPassword" name="confirmPassword" autocomplete="new-password">
+
+      <button type="submit" id="password-button">Change Password</button>
+    </form>
+  </section>
+</div>
+
+<script src="/public/js/profile_edit.js"></script>
