@@ -1,0 +1,30 @@
+<p><a href="/conversations">&larr; All messages</a></p>
+
+<h1>Chat with {{convo.otherName}}</h1>
+<p class="chat-about">About: <a href="/items/{{convo.itemId}}">{{convo.itemTitle}}</a></p>
+<p class="hint">Safety tip: meet in a busy public place for the handoff, and confirm ownership details here before you meet.</p>
+
+<ul id="message-list" class="message-list"
+    role="log" aria-live="polite" aria-label="Messages"
+    data-conversation-id="{{convo._id}}">
+  {{#each convo.messages}}
+    <li class="message {{#if isMine}}mine{{else}}theirs{{/if}}">
+      <p class="message-meta">
+        <span class="message-sender">{{senderName}}</span>
+        <span class="message-time">{{timeText}}</span>
+      </p>
+      <p class="message-text pre-line">{{text}}</p>
+    </li>
+  {{/each}}
+</ul>
+
+{{#unless convo.messages.length}}
+  <p id="no-messages" class="empty">No messages yet. Say hi!</p>
+{{/unless}}
+
+<ul id="message-errors" class="errors" role="alert" hidden></ul>
+<form id="message-form" class="message-form">
+  <label for="message-text">Message {{convo.otherName}}</label>
+  <textarea id="message-text" name="text" maxlength="1000" required></textarea>
+  <button type="submit" class="button">Send</button>
+</form>

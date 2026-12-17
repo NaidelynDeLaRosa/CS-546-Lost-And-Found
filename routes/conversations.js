@@ -53,7 +53,7 @@ const buildConversationView = async (convo, me) => {
   };
 };
 
-router.get("/", requireLoginJson, async (req, res) => {
+router.get("/", requireLogin, async (req, res) => {
   try {
     const list = await getConversationsByUserId(req.session.user._id);
     const views = [];
@@ -68,6 +68,32 @@ router.get("/", requireLoginJson, async (req, res) => {
     return res.status(500).render("error", {
       title: "Error",
       error: "Could not load your messages.",
+    });
+  }
+});
+
+router.get("/:id", requireLogin, async (req, res) => {
+  try {
+    const me = req.session.user._id;
+    const list = await getConversationsByUserId(me);
+    const convo = list.find((c) => c._id.toString() === req.params.id);
+
+    if (!convo) {
+      return res.status(404).render("error", {
+        title: "Not Found",
+        error: "Conversation not found.",
+      });
+    }
+
+    const view = await buildConversationView(convo, me);
+    return res.render("conversations/chat", {
+      title: `Chat with ${view.otherName}`,
+      convo: view,
+    });
+  } catch (e) {
+    return res.status(500).render("error", {
+      title: "Error",
+      error: "Could not load this conversation.",
     });
   }
 });
