@@ -5,13 +5,63 @@ import {
   getConversationsByUserId,
 } from "../data/conversations.js";
 import { requireLogin, requireLoginJson } from "../middlewares.js";
+import { getUserById } from "../data/users.js";
+import { getItemById } from "../data/items.js";
 
 const router = Router();
+
+const buildConversationView = async (convo, me) => {
+  const otherId = convo.participants.find((p) => p.toString() !== me);
+  let otherName = "Unknown user";
+  try {
+    const other = await getUserById(otherId.toString());
+    otherName = other.username;
+  } catch (e) {
+    // User was not found. otherName stays the same
+  }
+
+  let itemTitle = "Deleted post";
+  try {
+    const item = await getItemById(convo.itemId.toString());
+    itemTitle = item.title;
+  } catch (e) {
+    // The post was deleted. Keeps it as "Deleted post"
+  }
+
+  const messages = (convo.messages || []).map((m) => {
+    const isMine = m.senderId.toString() === me;
+    return {
+      text: m.text,
+      isMine,
+      senderName: isMine ? "You" : otherName,
+      timeText: new Date(m.sentAt).toLocaleString("en-US", {
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+      }),
+    };
+  });
+
+  return {
+    _id: convo._id.toString(),
+    itemId: convo.itemId.toString(),
+    itemTitle,
+    otherName,
+    messages,
+    lastMessage: messages.length > 0 ? messages[messages.length - 1] : null,
+  };
+};
 
 router.get("/", requireLoginJson, async (req, res) => {
   try {
     const list = await getConversationsByUserId(req.session.user._id);
-    return res.json(list);
+    //return res.json(list);
+    const views = [];
+    for (const c of list) {
+      views.push(await buildConversationView(c, req.session.user._id));
+    }
+    return res.json(views);
   } catch (e) {
     return res.status(400).json({ errors: [e.message] });
   }
