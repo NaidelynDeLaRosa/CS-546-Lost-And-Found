@@ -1,4 +1,11 @@
-<h1>My Profile</h1>
+<div class="page-head profile-head">
+  <h1>My Profile</h1>
+  <a class="button secondary" href="/profile/edit">Edit Profile</a>
+</div>
+
+{{#if justUpdated}}
+  <p class="success-box" role="status">Your profile was updated.</p>
+{{/if}}
 
 <dl class="profile">
   <dt>Name</dt>
