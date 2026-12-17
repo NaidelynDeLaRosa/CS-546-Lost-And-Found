@@ -1218,3 +1218,37 @@ button:disabled {
 .message-form .button {
   align-self: flex-start;
 }
+
+.profile-head {
+  margin-top: 0;
+}
+
+.success-box {
+  max-width: 440px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: #e6f6ec;
+  color: #1e5e38;
+  border-left: 4px solid #1e7a45;
+  animation: fadeUp 0.3s ease both;
+}
+
+.success-box[hidden] {
+  display: none;
+}
+
+.edit-sections {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 28px;
+  align-items: start;
+}
+
+.form-section h2 {
+  margin: 0 0 12px;
+  font-size: 1.2rem;
+}
+
+.form-section .hint {
+  margin-top: -10px;
+}
