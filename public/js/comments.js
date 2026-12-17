@@ -63,7 +63,7 @@
 
   section.addEventListener("submit", (event) => {
     const form = event.target.closest(".reply-form");
-    if (!form) returns;
+    if (!form) return;
     event.preventDefault();
 
     const commentId = form.closest(".comment").dataset.commentId;
