@@ -1,0 +1,24 @@
+<h1>Messages</h1>
+
+{{#if conversations.length}}
+  <ul class="conversation-list">
+    {{#each conversations}}
+      <li>
+        <a class="conversation-link" href="/conversations/{{itemId}}">
+          <span class="conversation-name">{{otherName}}</span>
+          <span class="conversation-item">About: {{itemTitle}}</span>
+          {{#if lastMessage}}
+            <span class="conversation-preview">{{#if lastMessage.isMine}}You:
+              {{/if}}{{lastMessage.text}}</span>
+            <span class="conversation-time">{{lastMessage.timeText}}</span>
+          {{else}}
+            <span class="conversation-preview">No messages yet</span>
+          {{/if}}
+        </a>
+      </li>
+    {{/each}}
+  </ul>
+{{else}}
+  <p class="empty">You don't have any conversations yet. A chat starts when
+    someone claims your found item, or when you claim one.</p>
+{{/if}}

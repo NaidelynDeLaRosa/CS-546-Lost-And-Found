@@ -56,14 +56,19 @@ const buildConversationView = async (convo, me) => {
 router.get("/", requireLoginJson, async (req, res) => {
   try {
     const list = await getConversationsByUserId(req.session.user._id);
-    //return res.json(list);
     const views = [];
     for (const c of list) {
       views.push(await buildConversationView(c, req.session.user._id));
     }
-    return res.json(views);
+    return res.render("conversations/list", {
+      title: "Messages",
+      conversations: views,
+    });
   } catch (e) {
-    return res.status(400).json({ errors: [e.message] });
+    return res.status(500).render("error", {
+      title: "Error",
+      error: "Could not load your messages.",
+    });
   }
 });
 
