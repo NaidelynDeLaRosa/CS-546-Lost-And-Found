@@ -3,11 +3,13 @@ import validation from '../validation.js';
 import { ObjectId } from 'mongodb';
 import { items } from '../config/mongoCollections.js';
 import { statusText } from './items.js';
+import { getOrCreateVerificationCode, formatCode } from '../data/verification.js';
 import {
   createUser,
   authenticateUsername,
   authenticateEmail
 } from '../data/users.js';
+import { labelFor } from './claims.js';
 
 const router = Router();
 
@@ -86,22 +88,55 @@ router
 
 router.get('/profile', async (req, res) => {
   const user = req.session.user;
+  const me = new ObjectId(user._id);
   const itemCollection = await items();
+
   const myItems = await itemCollection
-    .find({ userId: new ObjectId(user._id) }, { projection: { claims: 0, comments: 0 } })
+    .find({ userId: me }, { projection: { comments: 0 } })
     .sort({ _id: -1 })
     .toArray();
+
+  const claimedItems = await itemCollection
+    .find({ 'claims.userId': me }, { projection: { title: 1, status: 1, photos: 1, claims: 1 } })
+    .toArray();
+
+  const myClaims = claimedItems
+    .map((item) => {
+      const latest = item.claims
+        .filter((c) => c.userId.toString() === user._id)
+        .sort((a, b) => new Date(b.claimDate) - new Date(a.claimDate))[0];
+      return {
+        itemId: item._id.toString(),
+        title: item.title,
+        coverPhoto: (item.photos || [])[0],
+        claimDate: latest.claimDate,
+        dateText: new Date(latest.claimDate).toLocaleDateString('en-US'),
+        statusLabel: labelFor(latest.status, item.status),
+        statusClass: latest.status.replace(' ', '-')
+      };
+    })
+    .sort((a, b) => new Date(b.claimDate) - new Date(a.claimDate));
+
+  let verificationCode = '';
+  try {
+    verificationCode = formatCode(await getOrCreateVerificationCode(user._id));
+  } catch (e) {
+    verificationCode = '';
+  }
 
   res.render('profile', {
     title: 'My Profile',
     user,
+    verificationCode,
+    myClaims,
     myItems: myItems.map((item) => ({
       _id: item._id.toString(),
       title: item.title,
       typeLabel: item.type === 'found' ? 'Found' : 'Lost',
       isFound: item.type === 'found',
       statusLabel: statusText(item.status),
-      coverPhoto: (item.photos || [])[0]
+      coverPhoto: (item.photos || [])[0],
+      pendingClaims: (item.claims || []).filter((c) => c.status === 'pending').length
     }))
   });
 });

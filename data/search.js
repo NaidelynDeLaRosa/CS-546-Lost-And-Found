@@ -1,4 +1,6 @@
 import { getWords, calculateMatchScore } from './matching.js';
+import {validateSearchFilters,validateCoordinates
+} from '../public/js/searchValidation.js';
 
 function normalize(text) {
     return (text || "").trim().toLowerCase();
@@ -22,7 +24,15 @@ function getDistance(lat1, lon1, lat2, lon2) {
 }
 
 // Search and filter items
+
 export function filterItems(allItems, filters = {}) {
+
+    if (!Array.isArray(allItems)) {
+        throw new Error('Items must be an array');
+    }
+
+    filters = validateSearchFilters(filters);
+
     const {
         keyword,
         type,
@@ -48,9 +58,12 @@ export function filterItems(allItems, filters = {}) {
             const words = getWords(keyword);
             const itemWords = getWords(text);
 
-            if (!words.some(word => itemWords.includes(word))) {
-                return false;
-            }
+            if (!words.some(word => itemWords.some(itemWord => itemWord === word ||
+                (word.length >= 3 && itemWord.startsWith(word))
+            )
+)) {
+    return false;
+}
         }
 
         // 2. Type filter
@@ -121,6 +134,15 @@ export function filterItems(allItems, filters = {}) {
 }
 
 export function sortNearbyItems(allItems, latitude, longitude) {
+
+    if (!Array.isArray(allItems)) {
+    throw new Error('Items must be an array');
+}
+
+const coords = validateCoordinates(latitude, longitude);
+latitude = coords.latitude;
+longitude = coords.longitude;
+
     return allItems
         .filter(item =>
             item.location &&
@@ -141,6 +163,13 @@ export function sortNearbyItems(allItems, latitude, longitude) {
 }
 
 export function rankSearchItems(allItems, filters = {}) {
+
+    if (!Array.isArray(allItems)) {
+    throw new Error('Items must be an array.');
+}
+
+filters = validateSearchFilters(filters);
+    
     const query = {
         category: filters.category || '',
         description: filters.keyword || '',
@@ -168,7 +197,14 @@ export function rankSearchItems(allItems, filters = {}) {
             ? calculateMatchScore(query, candidate)
             : calculateMatchScore(candidate, query);
 
-        return { item, score };
+        const queryWords = getWords(filters.keyword || '');
+        const itemWords = getWords(candidate.description);
+
+        const partialScore = queryWords.filter(word =>
+            !itemWords.includes(word) && 
+            word.length >= 3 && itemWords.some(itemWord => itemWord.startsWith(word))).length;
+
+return { item, score: score + partialScore };
     })
     .sort((a, b) => b.score - a.score)
     .map(result => result.item);

@@ -14,6 +14,7 @@ import {
 } from "../data/items.js";
 import { getUserById } from "../data/users.js";
 import { requireLogin, requireLoginJson } from "../middlewares.js";
+import { buildClaimView } from "./claims.js";
 
 const router = Router();
 const CATEGORIES = [
@@ -307,6 +308,7 @@ router.get("/:id", async (req, res) => {
     });
   }
   const view = toView(item);
+  delete view.claims;
   const currentUser = req.session.user;
   res.render("items/detail", {
     title: item.title,
@@ -315,6 +317,7 @@ router.get("/:id", async (req, res) => {
     usesMap: true,
     comments: await buildComments(item, currentUser),
     isLoggedIn: !!currentUser,
+    claim: await buildClaimView(item, currentUser),
   });
 });
 

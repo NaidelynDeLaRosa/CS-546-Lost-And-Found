@@ -35,21 +35,13 @@
 
   <div id="map" class="map" data-lat="{{item.location.latitude}}" data-lng="{{item.location.longitude}}"></div>
 
-    {{#if isOwner}}
-    <ul id="error-list" class="errors" hidden></ul>
+  <ul id="error-list" class="errors" hidden></ul>
+
+  {{#if isOwner}}
     <div class="owner-actions">
       <a class="button" href="/items/{{item._id}}/edit">Edit Post</a>
       <button type="button" id="delete-button" class="button danger" data-id="{{item._id}}">Delete Post</button>
     </div>
-
-    <dialog id="delete-dialog" class="confirm-dialog">
-      <h2>Delete this post?</h2>
-      <p>This will permanently remove "{{item.title}}" and its photos. This cannot be undone.</p>
-      <div class="dialog-actions">
-        <button type="button" id="cancel-delete" class="button secondary">Cancel</button>
-        <button type="button" id="confirm-delete" class="button danger">Yes, delete</button>
-      </div>
-    </dialog>
   {{/if}}
   <section id="comments" class="comments" data-item-id="{{item._id}}">
     <h2>Comments</h2>
@@ -133,7 +125,143 @@
   </section>
 </article>
 
+{{#if claim.showPanel}}
+<section class="claims-panel" id="claims" data-item-id="{{item._id}}">
+  {{#if claim.isOwner}}
+      <h2>Claims {{#if claim.activeCount}}<span class="count-badge">{{claim.activeCount}} active</span>{{/if}}</h2>
+      {{#if claim.isReturned}}
+        <p class="claim-note success">This item has been returned to its owner. Thank you for helping!</p>
+      {{/if}}
+
+      {{#if claim.ownerClaims.length}}
+        <ul class="claim-list">
+          {{#each claim.ownerClaims}}
+            <li class="claim-card {{#if isAccepted}}highlight{{/if}}">
+              <div class="claim-card-head">
+                <span class="claim-user">{{displayName}} <span class="hint">@{{username}}</span></span>
+                <span class="claim-status status-{{statusClass}}">{{statusLabel}}</span>
+              </div>
+              <p class="hint">Submitted {{dateText}}</p>
+              <p class="claim-text pre-line">{{text}}</p>
+
+              <div class="claim-actions">
+                {{#if isPending}}
+                  <button type="button" class="button small" data-action="accept" data-claim-id="{{_id}}" data-name="{{displayName}}">Approve</button>
+                  <button type="button" class="button secondary small" data-action="reject" data-claim-id="{{_id}}" data-name="{{displayName}}">Reject</button>
+                {{/if}}
+                {{#if canConfirmReturn}}
+                  <a class="button secondary small" href="/verify?username={{username}}">Verify this person</a>
+                  <button type="button" class="button small" data-action="return" data-name="{{displayName}}">Confirm Return</button>
+                {{/if}}
+                {{#if conversationId}}
+                  <a class="button secondary small" href="/conversations/{{conversationId}}">Open chat</a>
+                {{/if}}
+              </div>
+              {{#if canConfirmReturn}}
+                <p class="hint">Meet {{displayName}} to hand the item over. Ask for their username and verification code first, then click Confirm Return once they have it.</p>
+              {{/if}}
+            </li>
+          {{/each}}
+        </ul>
+      {{else}}
+        <p class="empty">No one has claimed this item yet.</p>
+      {{/if}}
+
+  {{else}}
+      <h2>Is this yours?</h2>
+
+      {{#if claim.myClaim}}
+        <div class="claim-card mine">
+          <div class="claim-card-head">
+            <span class="claim-user">Your claim</span>
+            <span class="claim-status status-{{claim.myClaim.statusClass}}">{{claim.myClaim.statusLabel}}</span>
+          </div>
+          <p class="hint">Submitted {{claim.myClaim.dateText}}</p>
+          <p class="claim-text pre-line">{{claim.myClaim.text}}</p>
+
+          {{#if claim.myClaim.isPending}}
+            <p class="claim-note">The finder will review your proof. You will see the result here.</p>
+          {{/if}}
+          {{#if claim.myClaim.isOnHold}}
+            <p class="claim-note">The finder is currently handing this item to someone else. If that falls through, your claim goes back to review.</p>
+          {{/if}}
+          {{#if claim.myClaim.isAccepted}}
+            <p class="claim-note success">Your claim was approved! Arrange a time to meet the finder. When you meet, show them your username and the verification code on your <a href="/profile">profile</a>.</p>
+          {{/if}}
+          {{#if claim.myClaim.isReturnedToMe}}
+            <p class="claim-note success">This item was returned to you. Glad you got it back!</p>
+          {{/if}}
+          {{#if claim.myClaim.isRejected}}
+            <p class="claim-note danger">The finder did not accept your proof for this item.</p>
+          {{/if}}
+          {{#if claim.myClaim.isClosed}}
+            <p class="claim-note">This item was returned to someone else.</p>
+          {{/if}}
+
+          <div class="claim-actions">
+            {{#if claim.myClaim.conversationId}}
+              <a class="button secondary small" href="/conversations/{{claim.myClaim.conversationId}}">Open chat</a>
+            {{/if}}
+            {{#if claim.myClaim.isActive}}
+              <button type="button" class="button secondary small" data-action="withdraw">Withdraw claim</button>
+            {{/if}}
+          </div>
+        </div>
+      {{/if}}
+
+      {{#if claim.canClaim}}
+        <p>If this is your item, submit a claim with details that only the owner would know (for example: what is inside, a scratch, the lock screen photo, a serial number).</p>
+        <button type="button" id="open-claim" class="button">This is mine &ndash; Submit a Claim</button>
+      {{else}}
+        {{#unless claim.isLoggedIn}}
+          <p>Think this is yours? <a href="/login">Log in</a> to submit a claim.</p>
+        {{/unless}}
+        {{#if claim.isReturned}}
+          <p class="claim-note success">This item has already been returned to its owner.</p>
+        {{/if}}
+      {{/if}}
+  {{/if}}
+</section>
+{{/if}}
+
 <p><a href="/items">&larr; Back to all posts</a></p>
+
+{{#if isOwner}}
+  <dialog id="delete-dialog" class="confirm-dialog">
+    <h2>Delete this post?</h2>
+    <p>This will permanently remove "{{item.title}}" and its photos. This cannot be undone.</p>
+    <div class="dialog-actions">
+      <button type="button" id="cancel-delete" class="button secondary">Cancel</button>
+      <button type="button" id="confirm-delete" class="button danger">Yes, delete</button>
+    </div>
+  </dialog>
+{{/if}}
+
+{{#if claim.canClaim}}
+  <dialog id="claim-dialog" class="confirm-dialog wide">
+    <h2>Submit a claim</h2>
+    <p>Describe details that prove this is yours. Only the finder can see this.</p>
+    <ul id="claim-errors" class="errors" hidden></ul>
+    <form id="claim-form" novalidate>
+      <label for="claimText" class="visually-hidden">Proof of ownership</label>
+      <textarea id="claimText" name="claimText" rows="5" maxlength="{{claim.claimMax}}" data-min="{{claim.claimMin}}" placeholder="e.g. There is a sticker of a cat on the back and a photo of my dog on the lock screen."></textarea>
+      <p class="hint"><span id="claim-count">0</span>/{{claim.claimMax}}</p>
+      <div class="dialog-actions">
+        <button type="button" id="cancel-claim" class="button secondary">Cancel</button>
+        <button type="submit" id="submit-claim" class="button">Submit Claim</button>
+      </div>
+    </form>
+  </dialog>
+{{/if}}
+
+<dialog id="action-dialog" class="confirm-dialog">
+  <h2 id="action-title"></h2>
+  <p id="action-text"></p>
+  <div class="dialog-actions">
+    <button type="button" id="action-cancel" class="button secondary">Cancel</button>
+    <button type="button" id="action-confirm" class="button">Confirm</button>
+  </div>
+</dialog>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="/public/js/item_detail.js"></script>
