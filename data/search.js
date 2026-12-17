@@ -37,6 +37,7 @@ export function filterItems(allItems, filters = {}) {
         keyword,
         type,
         category,
+        zoneTag,
         tag,
         startDate,
         endDate,
@@ -77,6 +78,14 @@ export function filterItems(allItems, filters = {}) {
             return false;
         }
 
+        // Area filter
+        if (zoneTag) {
+            if (!item.location ||
+            normalize(item.location.zoneTag) !== normalize(zoneTag)) {
+            return false;
+            }
+        }
+
         // 4. Tag filter
         if (tag) {
             const tags = (item.tags || []).map(normalize);
@@ -95,7 +104,11 @@ export function filterItems(allItems, filters = {}) {
                 return false;
             }
 
-            const itemDate = date.toISOString().slice(0, 10);
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+
+            const itemDate = `${year}-${month}-${day}`;
 
             if (startDate && itemDate < startDate) {
                 return false;

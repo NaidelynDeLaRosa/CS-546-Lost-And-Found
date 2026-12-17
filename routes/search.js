@@ -20,7 +20,7 @@ router.get('/', async (req, res) => {
         });
     }
 
-const sortBy = filters.sortBy || 'relevance';
+const sortBy = filters.sortBy || 'rencent';
 
     try {
         const itemCollection = await items();
