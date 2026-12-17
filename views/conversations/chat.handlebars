@@ -6,7 +6,7 @@
 
 <ul id="message-list" class="message-list"
     role="log" aria-live="polite" aria-label="Messages"
-    data-conversation-id="{{convo._id}}">
+    data-conversation-id="{{convo._id}}" data-other-name="{{convo.otherName}}">
   {{#each convo.messages}}
     <li class="message {{#if isMine}}mine{{else}}theirs{{/if}}">
       <p class="message-meta">
@@ -28,3 +28,5 @@
   <textarea id="message-text" name="text" maxlength="1000" required></textarea>
   <button type="submit" class="button">Send</button>
 </form>
+
+<script src="/public/js/chat.js"></script>

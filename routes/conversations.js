@@ -99,9 +99,17 @@ router.get("/:id", requireLogin, async (req, res) => {
 });
 
 router.get("/:id/messages", requireLoginJson, async (req, res) => {
+  const me = req.session.user._id;
   try {
-    const messages = await getMessages(req.params.id, req.session.user._id);
-    return res.json(messages);
+    const messages = await getMessages(req.params.id, me);
+    return res.json(
+      messages.map((m) => ({
+        _id: m._id.toString(),
+        text: m.text,
+        isMine: m.senderId.toString() === me,
+        sentAt: m.sentAt,
+      }))
+    );
   } catch (e) {
     return res.status(403).json({ errors: [e.message] });
   }
