@@ -75,7 +75,8 @@
 
             <div class="comment-actions">
               {{#if isMine}}
-                <button type="button" class="edit-comment">Edit</button>
+                <button type="button" class="edit-comment"
+                aria-expanded="false" aria-controls="edit-form-{{_id}}">Edit</button>
                 <button type="button" class="delete-comment">Delete</button>
               {{/if}}
               {{#if ../isLoggedIn}}
@@ -84,6 +85,15 @@
                 {{/unless}}
               {{/if}}
             </div>
+
+            {{#if isMine}}
+              <form class="edit-form" id="edit-form-{{_id}}" hidden>
+                <label for="edit-text-{{_id}}">Edit your comment</label>
+                <textarea name="text" id="edit-text-{{_id}}" maxlength="500" required>{{text}}</textarea>
+                <button type="submit" class="button">Save</button>
+                <button type="button" class="button secondary cancel-edit">Cancel</button>
+              </form>
+            {{/if}}
 
             <form class="reply-form" id="reply-form-{{_id}}" hidden>
               <label for="reply-text-{{_id}}">Reply to {{userName}}</label>
@@ -99,9 +109,16 @@
                     <p class="comment-text pre-line">{{text}}</p>
                     {{#if isMine}}
                       <div class="comment-actions">
-                        <button type="button" class="edit-comment">Edit</button>
+                        <button type="button" class="edit-comment"
+                        aria-expanded="false" aria-controls="edit-form-{{_id}}">Edit</button>
                         <button type="button" class="delete-comment">Delete</button>
                       </div>
+                      <form class="edit-form" id="edit-form-{{_id}}" hidden>
+                        <label for="edit-text-{{_id}}">Edit your comment</label>
+                        <textarea id="edit-text-{{_id}}" name="text" maxlength="500" required>{{text}}</textarea>
+                        <button type="submit" class="button">Save</button>
+                        <button type="button" class="button secondary cancel-edit">Cancel</button>
+                      </form>
                     {{/if}}
                   </li>
                 {{/each}}

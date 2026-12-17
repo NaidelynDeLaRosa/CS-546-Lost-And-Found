@@ -86,4 +86,43 @@
     if (!confirm("Delete this comment? This can't be undone.")) return;
     sendRequest("DELETE", `/items/${itemId}/comments/${commentId}`);
   });
+
+  section.addEventListener("click", (event) => {
+    const editButton = event.target.closest(".edit-comment");
+    if (!editButton) return;
+
+    const form = document.getElementById(
+      editButton.getAttribute("aria-controls"),
+    );
+    form.hidden = false;
+    editButton.setAttribute("aria-expanded", "true");
+    form.querySelector("textarea").focus();
+  });
+
+  section.addEventListener("click", (event) => {
+    const cancelButton = event.target.closest(".cancel-edit");
+    if (!cancelButton) return;
+
+    const form = cancelButton.closest(".edit-form");
+    form.reset();
+    form.hidden = true;
+
+    const editButton = section.querySelector(`[aria-controls="${form.id}"]`);
+    editButton.setAttribute("aria-expanded", "false");
+    editButton.focus();
+  });
+
+  section.addEventListener("submit", (event) => {
+    const form = event.target.closest(".edit-form");
+    if (!form) return;
+    event.preventDefault();
+
+    const commentId = form.closest(".comment").dataset.commentId;
+    const text = form.querySelector("textarea").value;
+    if (!text.trim()) {
+      showError("A comment can't be empty.");
+      return;
+    }
+    sendRequest("PUT", `/items/${itemId}/comments/${commentId}`, { text });
+  });
 })();
