@@ -7,6 +7,21 @@ const errorList = document.getElementById('browse-errors');
 const emptyResults = document.getElementById('empty-results');
 const submitButton = document.getElementById('browse-submit');
 
+const sortSelect = document.getElementById('sortBy');
+const eventDateField = document.getElementById('event-date-field');
+const eventDateInput = document.getElementById('eventDate');
+
+function updateEventDate() {
+    const matching = sortSelect.value === 'relevance';
+
+    eventDateField.hidden = !matching;
+    eventDateInput.disabled = !matching;
+}
+
+sortSelect.addEventListener('change', updateEventDate);
+
+updateEventDate();
+
 const originalCards = Array.from(results.children);
 
 let latitude = '';
@@ -122,11 +137,15 @@ form.addEventListener('submit', async event => {
             'locationName',
             'zoneTag'
         ]) {
-            const value = form.elements[key].value.trim();
+            if (form.elements[key].disabled) {
+            continue;
+        }
 
-            if (value) {
-                params.set(key, value);
-            }
+        const value = form.elements[key].value.trim();
+
+        if (value) {
+            params.set(key, value);
+        }
         }
 
         const sortBy = form.elements.sortBy.value;
@@ -207,6 +226,7 @@ if (savedSearch) {
             'Location selected.';
     }
 
+    updateEventDate();
     form.requestSubmit();
 }
 const resetLink = form.querySelector('a[href="/items"]');

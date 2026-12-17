@@ -982,3 +982,8 @@ button:disabled {
 .item-card-body .count-badge {
   margin-top: 4px;
 }
+
+#event-date-field:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+}
