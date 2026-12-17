@@ -44,4 +44,37 @@
       sendRequest("POST", `/items/${itemId}/comments`, { text });
     });
   }
+
+  section.addEventListener("click", (event) => {
+    const replyButton = event.target.closest(".reply-comment");
+    if (!replyButton) return;
+
+    const commentLi = replyButton.closest(".comment");
+    const form = commentLi.querySelector(".reply-form");
+
+    const isOpen = !form.hidden;
+    form.hidden = isOpen;
+    replyButton.setAttribute("aria-expanded", String(!isOpen));
+
+    if (!isOpen) {
+      form.querySelector("textarea").focus();
+    }
+  });
+
+  section.addEventListener("submit", (event) => {
+    const form = event.target.closest(".reply-form");
+    if (!form) returns;
+    event.preventDefault();
+
+    const commentId = form.closest(".comment").dataset.commentId;
+    const text = form.querySelector("textarea").value;
+    if (!text.trim()) {
+      showError("Please write a reply first.");
+      return;
+    }
+    sendRequest("POST", `/items/${itemId}/comments`, {
+      text,
+      parentCommentId: commentId,
+    });
+  });
 })();
