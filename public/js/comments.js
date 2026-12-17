@@ -77,4 +77,13 @@
       parentCommentId: commentId,
     });
   });
+
+  section.addEventListener("click", (event) => {
+    const deleteButton = event.target.closest(".delete-comment");
+    if (!deleteButton) return;
+
+    const commentId = deleteButton.closest(".comment").dataset.commentId;
+    if (!confirm("Delete this comment? This can't be undone.")) return;
+    sendRequest("DELETE", `/items/${itemId}/comments/${commentId}`);
+  });
 })();
