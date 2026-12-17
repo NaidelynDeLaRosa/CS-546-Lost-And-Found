@@ -1127,3 +1127,94 @@ button:disabled {
   font-style: italic;
   font-weight: 400;
 }
+
+.conversation-list {
+  list-style: none;
+  padding: 0;
+  max-width: 700px;
+}
+
+.conversation-link {
+  display: block;
+  padding: 12px 16px;
+  margin-bottom: 8px;
+  background: var(--card);
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.conversation-link span {
+  display: block;
+}
+
+.conversation-name {
+  font-weight: 600;
+}
+
+.conversation-item,
+.conversation-preview,
+.conversation-time {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.chat-about,
+.chat-about + .hint {
+  color: var(--text);
+}
+
+.message-list {
+  list-style: none;
+  padding: 0;
+  max-width: 700px;
+}
+
+.message {
+  max-width: 75%;
+  margin-bottom: 10px;
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+
+.message.mine {
+  margin-left: auto;
+  background: #eef2fc;
+}
+
+.message.theirs {
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+
+.message-meta,
+.message-text {
+  margin: 0;
+}
+
+.message-sender {
+  font-weight: 600;
+  margin-right: 6px;
+}
+
+.message-time {
+  font-size: 0.85rem;
+}
+
+.message-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 700px;
+}
+
+.message-form textarea {
+  font: inherit;
+  padding: 8px;
+  border: 1px solid var(--muted);
+  border-radius: 8px;
+}
+
+.message-form .button {
+  align-self: flex-start;
+}
